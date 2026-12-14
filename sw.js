@@ -1,4 +1,4 @@
-const CACHE_NAME = "gpqd-shell-v1";
+const CACHE_NAME = "gpqd-shell-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,14 +7,12 @@ const ASSETS = [
   "./js/config.js",
   "./js/auth.js",
   "./js/sheets-reader.js",
-  "./js/app.js",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./js/app.js"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -41,8 +39,10 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
         return res;
       })
       .catch(() => caches.match(event.request))
