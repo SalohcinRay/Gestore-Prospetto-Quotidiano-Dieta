@@ -23,7 +23,7 @@
       btn.classList.toggle("active-screen", btn.dataset.tab === tabName);
     });
     document.querySelectorAll(".tab-view").forEach((view) => {
-      view.classList.toggle("active", view.id === `view-${tabName}`);
+      view.classList.toggle("active", view.id === "view-" + tabName);
     });
     localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
   }
@@ -71,7 +71,7 @@
 
     if (sheetId) {
       const shortId = sheetId.length > 14 ? sheetId.slice(0, 6) + "..." + sheetId.slice(-6) : sheetId;
-      statusSheet.textContent = `Foglio: ${shortId}`;
+      statusSheet.textContent = "Foglio: " + shortId;
     } else {
       statusSheet.textContent = "Foglio: non impostato";
     }
@@ -123,16 +123,28 @@
 
     try {
       const info = await reader.inspectSpreadsheet();
-      statusSheet.textContent = `Foglio: ${info.title}`;
-      diagBox.innerHTML = `
-        <div class="diag-row"><strong>Titolo foglio:</strong> ${escapeHtml(info.title)}</div>
-        <div class="diag-row"><strong>Foglio Nutrienti:</strong> ${info.hasNutrienti ? `OK (${info.alimentiCount} alimenti)` : "Mancante"}</div>
-        <div class="diag-row"><strong>Foglio Risultati:</strong> ${info.hasRisultati ? "OK" : "Mancante"}</div>
-        <div class="diag-row"><strong>Fogli mensili rilevati:</strong> ${info.monthlySheets.length ? escapeHtml(info.monthlySheets.join(", ")) : "Nessuno"}</div>
-      `;
+      statusSheet.textContent = "Foglio: " + info.title;
+
+      const nutText = info.hasNutrienti
+        ? "OK (" + info.alimentiCount + " alimenti)"
+        : "Mancante";
+      const risText = info.hasRisultati ? "OK" : "Mancante";
+      const monthsText = info.monthlySheets.length
+        ? escapeHtml(info.monthlySheets.join(", "))
+        : "Nessuno";
+
+      diagBox.innerHTML =
+        '<div class="diag-row"><strong>Titolo foglio:</strong> ' + escapeHtml(info.title) + "</div>" +
+        '<div class="diag-row"><strong>Foglio Nutrienti:</strong> ' + escapeHtml(nutText) + "</div>" +
+        '<div class="diag-row"><strong>Foglio Risultati:</strong> ' + risText + "</div>" +
+        '<div class="diag-row"><strong>Fogli mensili rilevati:</strong> ' + monthsText + "</div>";
+
       showFlash("Lettura completata");
     } catch (err) {
-      diagBox.innerHTML = `<span style="color:#c40000;font-weight:700;">Errore: ${escapeHtml(err.message)}</span>`;
+      diagBox.innerHTML =
+        '<span style="color:#c40000;font-weight:700;">Errore: ' +
+        escapeHtml(err.message) +
+        "</span>";
       updateAuthUI();
     }
   }
@@ -166,17 +178,15 @@
       }
     });
 
-    // Navigazione schede
     document.querySelectorAll(".menu-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
-    if (savedTab && document.getElementById(`view-${savedTab}`)) {
+    if (savedTab && document.getElementById("view-" + savedTab)) {
       switchTab(savedTab);
     }
 
-    // Impostazioni & Account
     document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
     document.getElementById("btn-settings-close").addEventListener("click", closeSettingsModal);
     document.getElementById("btn-settings-save").addEventListener("click", () => {
@@ -221,7 +231,6 @@
 
     document.getElementById("btn-test-read").addEventListener("click", runReadDiagnostics);
 
-    // Controllo periodico della scadenza token mentre l'app resta aperta
     setInterval(() => {
       if (auth.isSessionExpired()) {
         updateAuthUI();
