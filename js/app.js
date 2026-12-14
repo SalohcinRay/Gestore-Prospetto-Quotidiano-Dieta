@@ -70,7 +70,10 @@
     }
 
     if (sheetId) {
-      const shortId = sheetId.length > 14 ? sheetId.slice(0, 6) + "..." + sheetId.slice(-6) : sheetId;
+      const shortId =
+        sheetId.length > 14
+          ? sheetId.slice(0, 6) + "..." + sheetId.slice(-6)
+          : sheetId;
       statusSheet.textContent = "Foglio: " + shortId;
     } else {
       statusSheet.textContent = "Foglio: non impostato";
@@ -103,7 +106,8 @@
     const sheetId = extractSpreadsheetId(inputSheet.value);
 
     if (clientId && !clientId.endsWith(".apps.googleusercontent.com")) {
-      errBox.textContent = "Il Client ID dovrebbe terminare con .apps.googleusercontent.com";
+      errBox.textContent =
+        "Il Client ID dovrebbe terminare con .apps.googleusercontent.com";
       return false;
     }
 
@@ -116,10 +120,20 @@
     return true;
   }
 
+  function appendDiagRow(container, label, value) {
+    const row = document.createElement("div");
+    row.className = "diag-row";
+    const strong = document.createElement("strong");
+    strong.textContent = label + " ";
+    row.appendChild(strong);
+    row.appendChild(document.createTextNode(value));
+    container.appendChild(row);
+  }
+
   async function runReadDiagnostics() {
     const diagBox = document.getElementById("read-diagnostics");
     const statusSheet = document.getElementById("status-bar-sheet");
-    diagBox.innerHTML = "Lettura metadati dal foglio in corso...";
+    diagBox.textContent = "Lettura metadati dal foglio in corso...";
 
     try {
       const info = await reader.inspectSpreadsheet();
@@ -130,31 +144,25 @@
         : "Mancante";
       const risText = info.hasRisultati ? "OK" : "Mancante";
       const monthsText = info.monthlySheets.length
-        ? escapeHtml(info.monthlySheets.join(", "))
+        ? info.monthlySheets.join(", ")
         : "Nessuno";
 
-      diagBox.innerHTML =
-        '<div class="diag-row"><strong>Titolo foglio:</strong> ' + escapeHtml(info.title) + "</div>" +
-        '<div class="diag-row"><strong>Foglio Nutrienti:</strong> ' + escapeHtml(nutText) + "</div>" +
-        '<div class="diag-row"><strong>Foglio Risultati:</strong> ' + risText + "</div>" +
-        '<div class="diag-row"><strong>Fogli mensili rilevati:</strong> ' + monthsText + "</div>";
+      diagBox.textContent = "";
+      appendDiagRow(diagBox, "Titolo foglio:", info.title);
+      appendDiagRow(diagBox, "Foglio Nutrienti:", nutText);
+      appendDiagRow(diagBox, "Foglio Risultati:", risText);
+      appendDiagRow(diagBox, "Fogli mensili rilevati:", monthsText);
 
       showFlash("Lettura completata");
     } catch (err) {
-      diagBox.innerHTML =
-        '<span style="color:#c40000;font-weight:700;">Errore: ' +
-        escapeHtml(err.message) +
-        "</span>";
+      diagBox.textContent = "";
+      const errSpan = document.createElement("span");
+      errSpan.style.color = "#c40000";
+      errSpan.style.fontWeight = "700";
+      errSpan.textContent = "Errore: " + err.message;
+      diagBox.appendChild(errSpan);
       updateAuthUI();
     }
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """);
   }
 
   function registerServiceWorker() {
@@ -187,49 +195,63 @@
       switchTab(savedTab);
     }
 
-    document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
-    document.getElementById("btn-settings-close").addEventListener("click", closeSettingsModal);
-    document.getElementById("btn-settings-save").addEventListener("click", () => {
-      if (saveSettings()) closeSettingsModal();
-    });
+    document
+      .getElementById("btn-open-settings")
+      .addEventListener("click", openSettingsModal);
+    document
+      .getElementById("btn-settings-close")
+      .addEventListener("click", closeSettingsModal);
+    document
+      .getElementById("btn-settings-save")
+      .addEventListener("click", () => {
+        if (saveSettings()) closeSettingsModal();
+      });
 
-    document.getElementById("btn-google-login").addEventListener("click", async () => {
-      const errBox = document.getElementById("settings-error");
-      errBox.textContent = "";
-      if (!saveSettings()) return;
-      try {
-        await auth.login({ prompt: "consent" });
-        showFlash("Accesso Google effettuato");
-        closeSettingsModal();
-        if (reader.getSheetId()) {
-          runReadDiagnostics();
+    document
+      .getElementById("btn-google-login")
+      .addEventListener("click", async () => {
+        const errBox = document.getElementById("settings-error");
+        errBox.textContent = "";
+        if (!saveSettings()) return;
+        try {
+          await auth.login({ prompt: "consent" });
+          showFlash("Accesso Google effettuato");
+          closeSettingsModal();
+          if (reader.getSheetId()) {
+            runReadDiagnostics();
+          }
+        } catch (err) {
+          errBox.textContent = err.message;
         }
-      } catch (err) {
-        errBox.textContent = err.message;
-      }
-    });
+      });
 
-    document.getElementById("btn-google-logout").addEventListener("click", () => {
-      auth.logout();
-      document.getElementById("read-diagnostics").textContent =
-        "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
-      showFlash("Disconnesso");
-    });
+    document
+      .getElementById("btn-google-logout")
+      .addEventListener("click", () => {
+        auth.logout();
+        document.getElementById("read-diagnostics").textContent =
+          "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
+        showFlash("Disconnesso");
+      });
 
-    document.getElementById("btn-banner-reconnect").addEventListener("click", async () => {
-      try {
-        await auth.login({ prompt: "" });
-        showFlash("Sessione rinnovata");
-        if (reader.getSheetId()) {
-          runReadDiagnostics();
+    document
+      .getElementById("btn-banner-reconnect")
+      .addEventListener("click", async () => {
+        try {
+          await auth.login({ prompt: "" });
+          showFlash("Sessione rinnovata");
+          if (reader.getSheetId()) {
+            runReadDiagnostics();
+          }
+        } catch (err) {
+          openSettingsModal();
+          document.getElementById("settings-error").textContent = err.message;
         }
-      } catch (err) {
-        openSettingsModal();
-        document.getElementById("settings-error").textContent = err.message;
-      }
-    });
+      });
 
-    document.getElementById("btn-test-read").addEventListener("click", runReadDiagnostics);
+    document
+      .getElementById("btn-test-read")
+      .addEventListener("click", runReadDiagnostics);
 
     setInterval(() => {
       if (auth.isSessionExpired()) {
