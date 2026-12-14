@@ -1,0 +1,236 @@
+(function () {
+  "use strict";
+
+  const { STORAGE_KEYS, extractSpreadsheetId } = window.GPQD_CONFIG;
+  const auth = window.GPQD_AUTH;
+  const reader = window.GPQD_READER;
+
+  let flashTimer = null;
+
+  function showFlash(message) {
+    const el = document.getElementById("flash-msg");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("visible");
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      el.classList.remove("visible");
+    }, 2400);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".menu-btn").forEach((btn) => {
+      btn.classList.toggle("active-screen", btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".tab-view").forEach((view) => {
+      view.classList.toggle("active", view.id === `view-${tabName}`);
+    });
+    localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
+  }
+
+  function updateAuthUI() {
+    const badge = document.getElementById("auth-status-badge");
+    const modalState = document.getElementById("modal-auth-state");
+    const btnLogin = document.getElementById("btn-google-login");
+    const btnLogout = document.getElementById("btn-google-logout");
+    const btnTestRead = document.getElementById("btn-test-read");
+    const banner = document.getElementById("session-banner");
+    const bannerText = document.getElementById("session-banner-text");
+    const statusSheet = document.getElementById("status-bar-sheet");
+
+    const sheetId = reader.getSheetId();
+    const connected = auth.isAuthenticated();
+    const expired = auth.isSessionExpired();
+
+    if (connected) {
+      badge.textContent = "Connesso";
+      badge.className = "status-pill online";
+      modalState.textContent = "Connesso";
+      btnLogin.textContent = "Cambia / Rinnova";
+      btnLogout.disabled = false;
+      btnTestRead.disabled = !sheetId;
+      banner.classList.add("hidden");
+    } else if (expired) {
+      badge.textContent = "Scaduto";
+      badge.className = "status-pill expired";
+      modalState.textContent = "Sessione scaduta";
+      btnLogin.textContent = "Ricollega Google";
+      btnLogout.disabled = false;
+      btnTestRead.disabled = true;
+      bannerText.textContent = "Sessione Google scaduta. Ricollegati.";
+      banner.classList.remove("hidden");
+    } else {
+      badge.textContent = "Disconnesso";
+      badge.className = "status-pill offline";
+      modalState.textContent = "Non connesso";
+      btnLogin.textContent = "Accedi con Google";
+      btnLogout.disabled = true;
+      btnTestRead.disabled = true;
+      banner.classList.add("hidden");
+    }
+
+    if (sheetId) {
+      const shortId = sheetId.length > 14 ? sheetId.slice(0, 6) + "..." + sheetId.slice(-6) : sheetId;
+      statusSheet.textContent = `Foglio: ${shortId}`;
+    } else {
+      statusSheet.textContent = "Foglio: non impostato";
+    }
+  }
+
+  function openSettingsModal() {
+    const modal = document.getElementById("settings-modal");
+    const inputClient = document.getElementById("input-client-id");
+    const inputSheet = document.getElementById("input-sheet-id");
+    const errBox = document.getElementById("settings-error");
+
+    inputClient.value = localStorage.getItem(STORAGE_KEYS.CLIENT_ID) || "";
+    inputSheet.value = localStorage.getItem(STORAGE_KEYS.SHEET_ID) || "";
+    errBox.textContent = "";
+    updateAuthUI();
+    modal.classList.remove("hidden");
+  }
+
+  function closeSettingsModal() {
+    document.getElementById("settings-modal").classList.add("hidden");
+  }
+
+  function saveSettings() {
+    const inputClient = document.getElementById("input-client-id");
+    const inputSheet = document.getElementById("input-sheet-id");
+    const errBox = document.getElementById("settings-error");
+
+    const clientId = inputClient.value.trim();
+    const sheetId = extractSpreadsheetId(inputSheet.value);
+
+    if (clientId && !clientId.endsWith(".apps.googleusercontent.com")) {
+      errBox.textContent = "Il Client ID dovrebbe terminare con .apps.googleusercontent.com";
+      return false;
+    }
+
+    localStorage.setItem(STORAGE_KEYS.CLIENT_ID, clientId);
+    localStorage.setItem(STORAGE_KEYS.SHEET_ID, sheetId);
+    inputSheet.value = sheetId;
+    errBox.textContent = "";
+    updateAuthUI();
+    showFlash("Impostazioni salvate");
+    return true;
+  }
+
+  async function runReadDiagnostics() {
+    const diagBox = document.getElementById("read-diagnostics");
+    const statusSheet = document.getElementById("status-bar-sheet");
+    diagBox.innerHTML = "Lettura metadati dal foglio in corso...";
+
+    try {
+      const info = await reader.inspectSpreadsheet();
+      statusSheet.textContent = `Foglio: ${info.title}`;
+      diagBox.innerHTML = `
+        <div class="diag-row"><strong>Titolo foglio:</strong> ${escapeHtml(info.title)}</div>
+        <div class="diag-row"><strong>Foglio Nutrienti:</strong> ${info.hasNutrienti ? `OK (${info.alimentiCount} alimenti)` : "Mancante"}</div>
+        <div class="diag-row"><strong>Foglio Risultati:</strong> ${info.hasRisultati ? "OK" : "Mancante"}</div>
+        <div class="diag-row"><strong>Fogli mensili rilevati:</strong> ${info.monthlySheets.length ? escapeHtml(info.monthlySheets.join(", ")) : "Nessuno"}</div>
+      `;
+      showFlash("Lettura completata");
+    } catch (err) {
+      diagBox.innerHTML = `<span style="color:#c40000;font-weight:700;">Errore: ${escapeHtml(err.message)}</span>`;
+      updateAuthUI();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, """);
+  }
+
+  function registerServiceWorker() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js", { scope: "/Gestore-Prospetto-Quotidiano-Dieta/" })
+        .catch(() => {});
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    registerServiceWorker();
+
+    auth.init({
+      onAuthChange: () => {
+        updateAuthUI();
+      },
+      onSessionExpired: () => {
+        updateAuthUI();
+        showFlash("Sessione Google scaduta");
+      }
+    });
+
+    // Navigazione schede
+    document.querySelectorAll(".menu-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
+    if (savedTab && document.getElementById(`view-${savedTab}`)) {
+      switchTab(savedTab);
+    }
+
+    // Impostazioni & Account
+    document.getElementById("btn-open-settings").addEventListener("click", openSettingsModal);
+    document.getElementById("btn-settings-close").addEventListener("click", closeSettingsModal);
+    document.getElementById("btn-settings-save").addEventListener("click", () => {
+      if (saveSettings()) closeSettingsModal();
+    });
+
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      const errBox = document.getElementById("settings-error");
+      errBox.textContent = "";
+      if (!saveSettings()) return;
+      try {
+        await auth.login({ prompt: "consent" });
+        showFlash("Accesso Google effettuato");
+        closeSettingsModal();
+        if (reader.getSheetId()) {
+          runReadDiagnostics();
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btn-google-logout").addEventListener("click", () => {
+      auth.logout();
+      document.getElementById("read-diagnostics").textContent =
+        "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
+      showFlash("Disconnesso");
+    });
+
+    document.getElementById("btn-banner-reconnect").addEventListener("click", async () => {
+      try {
+        await auth.login({ prompt: "" });
+        showFlash("Sessione rinnovata");
+        if (reader.getSheetId()) {
+          runReadDiagnostics();
+        }
+      } catch (err) {
+        openSettingsModal();
+        document.getElementById("settings-error").textContent = err.message;
+      }
+    });
+
+    document.getElementById("btn-test-read").addEventListener("click", runReadDiagnostics);
+
+    // Controllo periodico della scadenza token mentre l'app resta aperta
+    setInterval(() => {
+      if (auth.isSessionExpired()) {
+        updateAuthUI();
+      }
+    }, 30000);
+
+    updateAuthUI();
+    if (auth.isAuthenticated() && reader.getSheetId()) {
+      runReadDiagnostics();
+    }
+  });
+})();

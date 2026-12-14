@@ -1,0 +1,23 @@
+{
+  "name": "Gestore Prospetto Quotidiano Dieta",
+  "short_name": "Dieta W2K",
+  "description": "Gestione mobile per Google Sheets Prospetto quotidiano dieta",
+  "start_url": "/Gestore-Prospetto-Quotidiano-Dieta/",
+  "scope": "/Gestore-Prospetto-Quotidiano-Dieta/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f3a48",
+  "theme_color": "#0a246a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
