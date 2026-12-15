@@ -60,7 +60,7 @@
         const code = data.availableMonths[m];
         const opt = document.createElement("option");
         opt.value = "MONTH:" + code;
-        opt.textContent = "Mese " + code + " (fino a ieri)";
+        opt.textContent = "Mese: " + code;
         select.appendChild(opt);
       }
     }
@@ -105,7 +105,6 @@
       return;
     }
 
-    // Striscia KPI principali in alto
     const en = summary.nutrients.energia;
     const kpiBox = createEl("div", "w2k-box");
     kpiBox.appendChild(createEl("h3", "section-title", "Bilancio Energetico (" + summary.label + ")"));
@@ -140,7 +139,6 @@
     kpiBox.appendChild(strip);
     container.appendChild(kpiBox);
 
-    // Tabella completa: Totale, Media, %, Ideale, Scarto
     const tableBox = createEl("div", "w2k-box");
     tableBox.appendChild(createEl("h3", "section-title", "Totali, Medie, Percentuali e Scarti"));
 
@@ -167,9 +165,7 @@
       tr.appendChild(createEl("td", null, fmtNum(n.media, 2)));
       tr.appendChild(createEl("td", null, n.pct !== null ? fmtNum(n.pct, 2) + "%" : "-"));
       tr.appendChild(createEl("td", null, fmtNum(n.ideale, 0)));
-
-      const tdScarto = createEl("td", null, fmtSigned(n.scarto, 2));
-      tr.appendChild(tdScarto);
+      tr.appendChild(createEl("td", null, fmtSigned(n.scarto, 2)));
 
       tbody.appendChild(tr);
     }
@@ -182,7 +178,6 @@
   function renderTipologieSubview(container, summary) {
     if (!summary) return;
 
-    // Tabella Totali per tipologia di pasto
     const boxTot = createEl("div", "w2k-box");
     boxTot.appendChild(createEl("h3", "section-title", "Totali per Tipologia di Pasto"));
 
@@ -192,7 +187,8 @@
     const trH1 = document.createElement("tr");
     trH1.appendChild(createEl("th", null, "Nutriente"));
     for (let t = 0; t < MEAL_TYPES.length; t++) {
-      trH1.appendChild(createEl("th", null, MEAL_TYPES[t]));
+      const meal = MEAL_TYPES[t];
+      trH1.appendChild(createEl("th", "meal-th-" + meal, meal));
     }
     trH1.appendChild(createEl("th", null, "Tot"));
     theadTot.appendChild(trH1);
@@ -206,7 +202,7 @@
       tr.appendChild(createEl("td", null, spec.label));
       for (let t = 0; t < MEAL_TYPES.length; t++) {
         const meal = MEAL_TYPES[t];
-        tr.appendChild(createEl("td", null, fmtNum(n.byMeal[meal], 1)));
+        tr.appendChild(createEl("td", "meal-td-" + meal, fmtNum(n.byMeal[meal], 1)));
       }
       tr.appendChild(createEl("td", null, fmtNum(n.tot, 1)));
       tbodyTot.appendChild(tr);
@@ -216,7 +212,6 @@
     boxTot.appendChild(wrapTot);
     container.appendChild(boxTot);
 
-    // Tabella Medie giornaliere per tipologia di pasto
     const boxMed = createEl("div", "w2k-box");
     boxMed.appendChild(createEl("h3", "section-title", "Media Giornaliera per Pasto"));
 
@@ -226,7 +221,8 @@
     const trH2 = document.createElement("tr");
     trH2.appendChild(createEl("th", null, "Nutriente"));
     for (let t = 0; t < MEAL_TYPES.length; t++) {
-      trH2.appendChild(createEl("th", null, MEAL_TYPES[t]));
+      const meal = MEAL_TYPES[t];
+      trH2.appendChild(createEl("th", "meal-th-" + meal, meal));
     }
     trH2.appendChild(createEl("th", null, "Media"));
     theadMed.appendChild(trH2);
@@ -240,7 +236,7 @@
       tr.appendChild(createEl("td", null, spec.label));
       for (let t = 0; t < MEAL_TYPES.length; t++) {
         const meal = MEAL_TYPES[t];
-        tr.appendChild(createEl("td", null, fmtNum(n.mediaByMeal[meal], 1)));
+        tr.appendChild(createEl("td", "meal-td-" + meal, fmtNum(n.mediaByMeal[meal], 1)));
       }
       tr.appendChild(createEl("td", null, fmtNum(n.media, 1)));
       tbodyMed.appendChild(tr);
@@ -277,7 +273,8 @@
     const trH = document.createElement("tr");
     trH.appendChild(createEl("th", null, "Nutriente"));
     for (let t = 0; t < MEAL_TYPES.length; t++) {
-      trH.appendChild(createEl("th", null, MEAL_TYPES[t]));
+      const meal = MEAL_TYPES[t];
+      trH.appendChild(createEl("th", "meal-th-" + meal, meal));
     }
     trH.appendChild(createEl("th", null, "Tot"));
     thead.appendChild(trH);
@@ -291,7 +288,7 @@
       tr.appendChild(createEl("td", null, spec.label));
       for (let t = 0; t < MEAL_TYPES.length; t++) {
         const meal = MEAL_TYPES[t];
-        tr.appendChild(createEl("td", null, fmtNum(m[meal], 1)));
+        tr.appendChild(createEl("td", "meal-td-" + meal, fmtNum(m[meal], 1)));
       }
       tr.appendChild(createEl("td", null, fmtNum(m.tot, 2)));
       tbody.appendChild(tr);
@@ -326,7 +323,6 @@
     table.appendChild(thead);
 
     const tbody = document.createElement("tbody");
-    // Mostra i giorni più recenti in alto per comodità su smartphone
     const ordered = days.slice().reverse();
 
     for (let i = 0; i < ordered.length; i++) {
@@ -399,10 +395,9 @@
       metaStrip.classList.remove("hidden");
       if (summary && summary.daysCount !== null) {
         metaStrip.textContent =
-          summary.label + " — Giorni conteggiati fino a ieri: " + summary.daysCount;
+          summary.label + " — Giorni conteggiati: " + summary.daysCount;
       } else if (summary) {
-        metaStrip.textContent =
-          "Sezione dal foglio: " + summary.label + " (aggiornata a ieri)";
+        metaStrip.textContent = "Sezione dal foglio: " + summary.label;
       } else {
         metaStrip.textContent = "Dati caricati da Risultati";
       }

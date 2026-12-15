@@ -757,3 +757,30 @@ input, textarea, select {
   color: #666666;
   border: 1px solid #cccccc;
 }
+
+/* ==========================================================================
+ * COLORI COLONNE PASTO (DAL FOGLIO GOOGLE SHEETS)
+ * ========================================================================== */
+.ris-table th.meal-th-Clz,
+.ris-table th.meal-th-Prz,
+.ris-table th.meal-th-Cen,
+.ris-table th.meal-th-Ser,
+.ris-table th.meal-th-Out,
+.ris-table th.meal-th-Acd {
+  background-color: #666666 !important;
+  font-weight: 800;
+}
+
+.ris-table th.meal-th-Clz { color: #ff0000 !important; }
+.ris-table th.meal-th-Prz { color: #ffff00 !important; }
+.ris-table th.meal-th-Cen { color: #e2a2c4 !important; }
+.ris-table th.meal-th-Ser { color: #f9cb9c !important; }
+.ris-table th.meal-th-Out { color: #ffffff !important; }
+.ris-table th.meal-th-Acd { color: #00ffff !important; }
+
+.ris-table td.meal-td-Clz { background-color: #ffe8e8 !important; }
+.ris-table td.meal-td-Prz { background-color: #fffde0 !important; }
+.ris-table td.meal-td-Cen { background-color: #f7edf2 !important; }
+.ris-table td.meal-td-Ser { background-color: #fef5ec !important; }
+.ris-table td.meal-td-Out { background-color: #f2f2f2 !important; }
+.ris-table td.meal-td-Acd { background-color: #e5ffff !important; }

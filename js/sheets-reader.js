@@ -35,7 +35,21 @@
     "Dic"
   ];
 
-  // Mappatura colonne di Risultati (indici 0-based: A=0, B=1, ..., BG=58, BI=60)
+  const MONTH_CODE_ORDER = {
+    Gen: 1,
+    Feb: 2,
+    Mar: 3,
+    Apr: 4,
+    Mag: 5,
+    Giu: 6,
+    Lug: 7,
+    Ago: 8,
+    Set: 9,
+    Ott: 10,
+    Nov: 11,
+    Dic: 12
+  };
+
   const NUTRIENT_SPECS = [
     { key: "energia", label: "Energia", unit: "kcal", totCol: 1, kcalFactor: 0 },
     { key: "grassi", label: "Grassi", unit: "g", totCol: 8, kcalFactor: 9 },
@@ -48,6 +62,18 @@
   ];
 
   const MEAL_TYPES = ["Clz", "Prz", "Cen", "Ser", "Out", "Acd"];
+
+  function compareMonthCodes(a, b) {
+    const mA = a.match(/^([A-Za-z]{3})(\d{2})$/);
+    const mB = b.match(/^([A-Za-z]{3})(\d{2})$/);
+    if (!mA || !mB) return a.localeCompare(b);
+    const yearA = 2000 + Number(mA[2]);
+    const yearB = 2000 + Number(mB[2]);
+    if (yearA !== yearB) return yearA - yearB;
+    const monA = MONTH_CODE_ORDER[mA[1]] || 0;
+    const monB = MONTH_CODE_ORDER[mB[1]] || 0;
+    return monA - monB;
+  }
 
   function getSheetId() {
     return (localStorage.getItem(STORAGE_KEYS.SHEET_ID) || "").trim();
@@ -81,7 +107,6 @@
     if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
     const str = String(raw).trim();
     if (!str) return 0;
-    // Gestisce sia formato italiano "1.234,56" o "2.028,74" sia formato inglese "2028.74"
     let normalized = str.replace(/\s+/g, "").replace(/%/g, "");
     if (normalized.includes(",") && normalized.includes(".")) {
       if (normalized.lastIndexOf(",") > normalized.lastIndexOf(".")) {
@@ -101,7 +126,6 @@
     const str = String(raw).trim();
     if (!str) return null;
 
-    // Formato "Sabato 12 dicembre 2026" o "12 dicembre 2026"
     const mText = str.match(/(\d{1,2})\s+([a-zA-Zàèéìòù]+)\s+(\d{4})/i);
     if (mText) {
       const day = Number(mText[1]);
@@ -128,7 +152,6 @@
       }
     }
 
-    // Fallback formato "12/12/2026"
     const mSlash = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (mSlash) {
       const day = Number(mSlash[1]);
@@ -209,7 +232,6 @@
         ? rows[startIdx + 2]
         : [];
 
-    // Cerca le righe Ideale / Media ideale / Scarto / Medio nelle 12 righe successive
     let rowIdeale = [];
     let rowMediaIdeale = [];
     let rowScarto = [];
@@ -272,14 +294,12 @@
   }
 
   function buildMonthlySummary(monthCode, dayRows, idealMediaMap, todayIso) {
-    // Conta solo i giorni del mese fino a ieri (< todayIso), come fa il foglio
     const pastDays = dayRows.filter(
       (d) => d.dateInfo.sheetCode === monthCode && d.dateInfo.isoDate < todayIso
     );
     const count = pastDays.length;
     const nutrients = {};
 
-    // Calcola prima totali e medie
     for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
       const spec = NUTRIENT_SPECS[i];
       let sumTot = 0;
@@ -322,8 +342,6 @@
       };
     }
 
-    // Calcola le percentuali come nel foglio:
-    // grassi e saturi: grammi * 9 / kcal; carboidrati, zuccheri e proteine: grammi * 4 / kcal
     const kcalMedia = nutrients.energia.media;
     for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
       const spec = NUTRIENT_SPECS[i];
@@ -343,7 +361,7 @@
     );
 
     return {
-      label: "Mese " + monthCode + " (fino a ieri)",
+      label: "Mese: " + monthCode,
       daysCount: count,
       scartoCaloricoTot,
       nutrients
@@ -359,7 +377,9 @@
 
     const hasNutrienti = allSheets.includes("Nutrienti");
     const hasRisultati = allSheets.includes("Risultati");
-    const monthlySheets = allSheets.filter((name) => MONTHLY_SHEET_REGEX.test(name));
+    const monthlySheets = allSheets
+      .filter((name) => MONTHLY_SHEET_REGEX.test(name))
+      .sort(compareMonthCodes);
 
     let alimentiCount = 0;
     if (hasNutrienti) {
@@ -392,7 +412,6 @@
     const dayRows = [];
     let summaryStartIdx = -1;
 
-    // Legge i giorni dalla riga 2 (indice 1) fino alla prima riga vuota che precede i riepiloghi
     for (let r = 1; r < rows.length; r++) {
       const row = rows[r] || [];
       const colA = row[0] !== undefined ? String(row[0]).trim() : "";
@@ -420,7 +439,6 @@
       }
     }
 
-    // Trova le sezioni di riepilogo tramite etichetta in colonna A (mai per numero di riga fisso)
     let idxTot = -1;
     let idxNoMpc = -1;
     let idxMpc = -1;
@@ -463,7 +481,6 @@
           })
         : null;
 
-    // Estrae le medie ideali giornaliere dal foglio (2000 kcal, 65g grassi, ecc.)
     const idealMediaMap = {};
     for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
       const k = NUTRIENT_SPECS[i].key;
@@ -473,7 +490,6 @@
           : 0;
     }
 
-    // Unisce i fogli mensili esistenti nel documento con eventuali mesi presenti in Risultati (escluso Set-Ott26)
     const monthSet = new Set(monthlySheets);
     for (let d = 0; d < dayRows.length; d++) {
       const code = dayRows[d].dateInfo.sheetCode;
@@ -481,7 +497,7 @@
         monthSet.add(code);
       }
     }
-    const availableMonths = Array.from(monthSet);
+    const availableMonths = Array.from(monthSet).sort(compareMonthCodes);
 
     const monthlySummaries = {};
     for (let m = 0; m < availableMonths.length; m++) {
@@ -509,6 +525,7 @@
   window.GPQD_READER = {
     NUTRIENT_SPECS,
     MEAL_TYPES,
+    compareMonthCodes,
     getSheetId,
     apiGet,
     inspectSpreadsheet,
