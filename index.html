@@ -8,12 +8,11 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=5" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="app" class="app-window">
-    <!-- BARRA DEL TITOLO WINDOWS 2000 -->
     <header class="window-titlebar">
       <img src="./icons/icon-192.png" alt="" class="window-title-icon" />
       <span class="window-title-text">Prospetto Quotidiano Dieta</span>
@@ -25,7 +24,6 @@
       </div>
     </header>
 
-    <!-- BARRA SCHEDE PRINCIPALI -->
     <nav class="top-bar" aria-label="Menu principale">
       <button type="button" class="menu-btn active-screen" data-tab="pasto">Pasto</button>
       <button type="button" class="menu-btn" data-tab="risultati">Risultati</button>
@@ -33,24 +31,22 @@
       <button type="button" class="menu-btn" data-tab="simulazione">Simula</button>
     </nav>
 
-    <!-- BANNER SESSIONE SCADUTA / CONFIGURAZIONE MANCANTE -->
     <div id="session-banner" class="session-banner hidden">
       <span id="session-banner-text">Sessione Google scaduta.</span>
       <button type="button" id="btn-banner-reconnect" class="w2k-btn banner-btn">Ricollega</button>
     </div>
 
-    <!-- AREA CENTRALE -->
     <main id="main-area" class="main-area">
-      <!-- VISTA PASTO (Placeholder Tappa 2) -->
+      <!-- VISTA PASTO (Placeholder Tappa 4) -->
       <section id="view-pasto" class="tab-view active">
         <div class="w2k-box">
-          <h2 class="section-title">Aggiungi Pasto (Tappa 4)</h2>
-          <p class="info-text">Qui inserirai data, tipologia (Clz, Prz, Cen, Ser, Out, Acd), alimento e quantità.</p>
+          <h2 class="section-title">Aggiungi Pasto (prossima tappa)</h2>
+          <p class="info-text">Qui inserirai data, tipologia (Clz, Prz, Cen, Ser, Out, Acd), alimento e quantita.</p>
         </div>
         <div id="connection-summary-box" class="w2k-box">
           <h3 class="section-title">Stato collegamento foglio</h3>
           <div id="read-diagnostics" class="diag-list">
-            Configura Client ID e ID Foglio in <strong>Impostazioni</strong>, poi accedi con Google.
+            Configura Client ID e ID Foglio in Impostazioni, poi accedi con Google.
           </div>
           <div class="row-actions">
             <button type="button" id="btn-test-read" class="w2k-btn" disabled>Leggi struttura foglio</button>
@@ -58,46 +54,86 @@
         </div>
       </section>
 
-      <!-- VISTA RISULTATI (Placeholder Tappa 2) -->
+      <!-- VISTA RISULTATI (Tappa 3) -->
       <section id="view-risultati" class="tab-view">
-        <div class="w2k-box">
-          <h2 class="section-title">Risultati e Attività Fisica (Tappa 3)</h2>
-          <p class="info-text">Qui visualizzerai totali, percentuali, filtri mensili e modifica colonna BG (Sì/No).</p>
+        <div class="w2k-box ris-toolbar-box">
+          <div class="ris-toolbar-row">
+            <label for="ris-period-select" class="ris-label">Periodo:</label>
+            <select id="ris-period-select" class="w2k-select">
+              <option value="ALL">Generale (dal foglio)</option>
+              <option value="NO_MPC">Sezione no MPC (dal foglio)</option>
+              <option value="MPC">Sezione MPC (dal foglio)</option>
+            </select>
+            <button type="button" id="btn-ris-refresh" class="w2k-btn ris-refresh-btn" title="Ricarica dati">
+              Aggiorna
+            </button>
+          </div>
+
+          <div class="ris-subtabs-row">
+            <button type="button" class="w2k-btn ris-subtab-btn active" data-subview="riepilogo">
+              Riepilogo e Macro
+            </button>
+            <button type="button" class="w2k-btn ris-subtab-btn" data-subview="tipologie">
+              Per Pasto
+            </button>
+            <button type="button" class="w2k-btn ris-subtab-btn" data-subview="giorni">
+              Giornaliero
+            </button>
+          </div>
+        </div>
+
+        <div id="ris-meta-strip" class="ris-meta-strip hidden"></div>
+
+        <div id="ris-content-area" class="ris-content-area">
+          <div class="w2k-box">
+            <p class="info-text">Tocca Aggiorna o accedi con Google per caricare il foglio Risultati.</p>
+          </div>
         </div>
       </section>
 
-      <!-- VISTA ALIMENTO (Placeholder Tappa 2) -->
+      <!-- VISTA ALIMENTO (Placeholder) -->
       <section id="view-alimento" class="tab-view">
         <div class="w2k-box">
-          <h2 class="section-title">Nuovo Alimento in Nutrienti (Tappa 5)</h2>
-          <p class="info-text">Qui aggiungerai un alimento nelle colonne A-K del foglio Nutrienti.</p>
+          <h2 class="section-title">Nuovo Alimento in Nutrienti</h2>
+          <p class="info-text">Funzione prevista nelle prossime tappe (colonne A-K del foglio Nutrienti).</p>
         </div>
       </section>
 
-      <!-- VISTA SIMULAZIONE (Placeholder Tappa 2) -->
+      <!-- VISTA SIMULAZIONE (Placeholder) -->
       <section id="view-simulazione" class="tab-view">
         <div class="w2k-box">
-          <h2 class="section-title">Simulazione e Confronto (Tappa 6)</h2>
-          <p class="info-text">Qui simulerai elenchi di alimenti con totali, macro e confronto affiancato.</p>
+          <h2 class="section-title">Simulazione e Confronto</h2>
+          <p class="info-text">Funzione prevista nelle prossime tappe (calcolo calorie, macro e confronto affiancato).</p>
         </div>
       </section>
     </main>
 
-    <!-- BARRA DI STATO IN BASSO -->
     <footer class="status-bar">
       <span id="status-bar-sheet" class="status-cell">Foglio: non collegato</span>
       <span id="status-bar-mode" class="status-cell-right">SOLO LETTURA</span>
     </footer>
   </div>
 
-  <!-- MESSAGGIO FLASH CENTRALE -->
   <div id="flash-msg" class="flash-msg" role="status" aria-live="polite"></div>
 
-  <!-- FINESTRA MODALE IMPOSTAZIONI E ACCOUNT -->
+  <!-- MODALE DETTAGLIO GIORNO -->
+  <div id="day-detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="day-detail-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="day-detail-title">Dettaglio Giorno</span>
+      </div>
+      <div id="day-detail-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-day-detail-close" class="w2k-btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE IMPOSTAZIONI E ACCOUNT -->
   <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-window modal-window-wide">
       <div class="modal-titlebar">
-        <span id="settings-title">Impostazioni & Account Google</span>
+        <span id="settings-title">Impostazioni e Account Google</span>
       </div>
       <div class="modal-body">
         <div class="modal-field-group">
@@ -145,9 +181,10 @@
     </div>
   </div>
 
-  <script src="./js/config.js"></script>
-  <script src="./js/auth.js"></script>
-  <script src="./js/sheets-reader.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/config.js?v=5"></script>
+  <script src="./js/auth.js?v=5"></script>
+  <script src="./js/sheets-reader.js?v=5"></script>
+  <script src="./js/ui-risultati.js?v=5"></script>
+  <script src="./js/app.js?v=5"></script>
 </body>
 </html>

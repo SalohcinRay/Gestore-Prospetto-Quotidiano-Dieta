@@ -531,3 +531,229 @@ input, textarea, select {
 .modal-actions .w2k-btn {
   min-width: 76px;
 }
+
+/* ==========================================================================
+ * SCHERMATA RISULTATI (TAPPA 3)
+ * ========================================================================== */
+.ris-toolbar-box {
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ris-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ris-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.w2k-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: #ffffff;
+  border-top: 1.5px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-light);
+  border-bottom: 1.5px solid var(--w2k-light);
+  color: #111111;
+}
+
+.ris-refresh-btn {
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ris-subtabs-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.ris-subtab-btn {
+  padding: 5px 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ris-subtab-btn.active {
+  border-top: 1.5px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-light);
+  border-bottom: 1.5px solid var(--w2k-light);
+  box-shadow: inset 1px 1px 0 var(--w2k-shadow), inset -1px -1px 0 var(--w2k-mid-light);
+  background-color: #c4c0b7;
+  color: #0a246a;
+  font-weight: 800 !important;
+}
+
+.ris-meta-strip {
+  background-color: var(--w2k-selection);
+  border: 1px solid #8aa6cc;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0a246a;
+  border-radius: 2px;
+}
+
+.ris-meta-strip.hidden {
+  display: none !important;
+}
+
+.ris-content-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ris-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: #ffffff;
+  border-top: 1.5px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-light);
+  border-bottom: 1.5px solid var(--w2k-light);
+}
+
+.ris-kpi-cell {
+  padding: 6px 4px;
+  text-align: center;
+  border-right: 1px solid #e0e0e0;
+}
+
+.ris-kpi-cell:last-child {
+  border-right: 0;
+}
+
+.ris-kpi-lbl {
+  display: block;
+  font-size: 10.5px;
+  color: var(--w2k-muted);
+  font-weight: 600;
+}
+
+.ris-kpi-val {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111111;
+  margin-top: 2px;
+}
+
+.val-pos {
+  color: var(--w2k-green) !important;
+}
+
+.val-neg {
+  color: var(--w2k-red) !important;
+}
+
+.ris-table-wrap {
+  background-color: #ffffff;
+  border-top: 1.5px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-light);
+  border-bottom: 1.5px solid var(--w2k-light);
+  overflow-x: auto;
+}
+
+.ris-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  background-color: #ffffff;
+}
+
+.ris-table th,
+.ris-table td {
+  border: 1px solid #cccccc;
+  padding: 5px 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ris-table th:first-child,
+.ris-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+  position: sticky;
+  left: 0;
+  background-color: #f4f3ef;
+  z-index: 1;
+}
+
+.ris-table th {
+  background-color: #e4e1da;
+  color: #111111;
+  font-weight: 800;
+  border-bottom: 1.5px solid var(--w2k-shadow);
+}
+
+.ris-table th:first-child {
+  background-color: #dad6cc;
+  z-index: 2;
+}
+
+.ris-table tbody tr:nth-child(even) td {
+  background-color: #faf9f6;
+}
+
+.ris-table tbody tr:nth-child(even) td:first-child {
+  background-color: #efede7;
+}
+
+.ris-day-row {
+  cursor: pointer;
+}
+
+.ris-day-row:active td {
+  background-color: var(--w2k-selection) !important;
+}
+
+.ris-day-future td {
+  color: #888888;
+}
+
+.bg-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.bg-pill.si {
+  background-color: #dff2df;
+  color: #1f7a1f;
+  border: 1px solid #8cc78c;
+}
+
+.bg-pill.no {
+  background-color: #f4e6e6;
+  color: #9e1b1b;
+  border: 1px solid #d49a9a;
+}
+
+.bg-pill.none {
+  background-color: #eeeeee;
+  color: #666666;
+  border: 1px solid #cccccc;
+}

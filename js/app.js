@@ -4,6 +4,7 @@
   const { STORAGE_KEYS, extractSpreadsheetId } = window.GPQD_CONFIG;
   const auth = window.GPQD_AUTH;
   const reader = window.GPQD_READER;
+  const uiRisultati = window.GPQD_UI_RISULTATI;
 
   let flashTimer = null;
 
@@ -26,6 +27,15 @@
       view.classList.toggle("active", view.id === "view-" + tabName);
     });
     localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
+
+    if (
+      tabName === "risultati" &&
+      auth.isAuthenticated() &&
+      reader.getSheetId() &&
+      !uiRisultati.hasData()
+    ) {
+      uiRisultati.refresh(null);
+    }
   }
 
   function updateAuthUI() {
@@ -176,6 +186,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     registerServiceWorker();
 
+    uiRisultati.init({ showFlash });
+
     auth.init({
       onAuthChange: () => {
         updateAuthUI();
@@ -219,6 +231,7 @@
           closeSettingsModal();
           if (reader.getSheetId()) {
             runReadDiagnostics();
+            uiRisultati.refresh(null);
           }
         } catch (err) {
           errBox.textContent = err.message;
@@ -229,6 +242,7 @@
       .getElementById("btn-google-logout")
       .addEventListener("click", () => {
         auth.logout();
+        uiRisultati.clearCache();
         document.getElementById("read-diagnostics").textContent =
           "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
         showFlash("Disconnesso");
@@ -242,6 +256,7 @@
           showFlash("Sessione rinnovata");
           if (reader.getSheetId()) {
             runReadDiagnostics();
+            uiRisultati.refresh(null);
           }
         } catch (err) {
           openSettingsModal();
@@ -262,6 +277,9 @@
     updateAuthUI();
     if (auth.isAuthenticated() && reader.getSheetId()) {
       runReadDiagnostics();
+      if (localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) === "risultati") {
+        uiRisultati.refresh(null);
+      }
     }
   });
 })();
