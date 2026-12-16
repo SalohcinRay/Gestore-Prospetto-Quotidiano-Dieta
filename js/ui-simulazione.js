@@ -6,6 +6,14 @@
 
   const SIM_STORAGE_KEY = STORAGE_PREFIX + "sim_state";
 
+  const PCT_COLS = [
+    { key: "grassi", label: "Grassi" },
+    { key: "saturi", label: "di cui saturi" },
+    { key: "carboidrati", label: "Carboidrati" },
+    { key: "zuccheri", label: "di cui zuccheri" },
+    { key: "proteine", label: "Proteine" }
+  ];
+
   let foodsCatalog = [];
   let selectedFood = null;
   let compareMode = false;
@@ -374,30 +382,30 @@
   }
 
   function renderCompareResults(container, resA, resB) {
-    const box = createEl("div", "w2k-box");
-    box.appendChild(createEl("h3", "section-title", "Confronto Affiancato (B rispetto ad A)"));
+    // FINESTRA 1: Grammi e Kcal
+    const box1 = createEl("div", "w2k-box");
+    box1.appendChild(createEl("h3", "section-title", "Confronto Kcal e Grammi (B rispetto ad A)"));
 
-    const wrap = createEl("div", "ris-table-wrap");
-    const table = createEl("table", "ris-table");
-    const thead = document.createElement("thead");
-    const trH = document.createElement("tr");
-    const cols = ["Nutriente", "Elenco A", "Elenco B", "Diff (B-A)"];
-    for (let c = 0; c < cols.length; c++) {
-      trH.appendChild(createEl("th", null, cols[c]));
+    const wrap1 = createEl("div", "ris-table-wrap");
+    const table1 = createEl("table", "ris-table");
+    const thead1 = document.createElement("thead");
+    const trH1 = document.createElement("tr");
+    const cols1 = ["Nutriente", "Elenco A", "Elenco B", "Diff (B-A)"];
+    for (let c = 0; c < cols1.length; c++) {
+      trH1.appendChild(createEl("th", null, cols1[c]));
     }
-    thead.appendChild(trH);
-    table.appendChild(thead);
+    thead1.appendChild(trH1);
+    table1.appendChild(thead1);
 
-    const tbody = document.createElement("tbody");
+    const tbody1 = document.createElement("tbody");
 
-    // Riga Peso Totale
     const trW = document.createElement("tr");
     const diffW = round2(resB.totalGrams - resA.totalGrams);
     trW.appendChild(createEl("td", null, "Peso totale (g)"));
     trW.appendChild(createEl("td", null, fmtNum(resA.totalGrams, 1)));
     trW.appendChild(createEl("td", null, fmtNum(resB.totalGrams, 1)));
     trW.appendChild(createEl("td", null, fmtSigned(diffW, 1)));
-    tbody.appendChild(trW);
+    tbody1.appendChild(trW);
 
     for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
       const spec = NUTRIENT_SPECS[i];
@@ -412,26 +420,58 @@
 
       const diffClass = diff < 0 ? "val-pos" : diff > 0 ? "val-neg" : "";
       tr.appendChild(createEl("td", diffClass, fmtSigned(diff, 2)));
-      tbody.appendChild(tr);
-
-      // Riga percentuale se prevista dal foglio
-      if (resA.pcts[spec.key] !== null) {
-        const pA = resA.pcts[spec.key];
-        const pB = resB.pcts[spec.key];
-        const diffP = round2(pB - pA);
-        const trP = document.createElement("tr");
-        trP.appendChild(createEl("td", null, "  % " + spec.label));
-        trP.appendChild(createEl("td", null, fmtNum(pA, 2) + "%"));
-        trP.appendChild(createEl("td", null, fmtNum(pB, 2) + "%"));
-        trP.appendChild(createEl("td", null, fmtSigned(diffP, 2) + "%"));
-        tbody.appendChild(trP);
-      }
+      tbody1.appendChild(tr);
     }
 
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-    box.appendChild(wrap);
-    container.appendChild(box);
+    table1.appendChild(tbody1);
+    wrap1.appendChild(table1);
+    box1.appendChild(wrap1);
+    container.appendChild(box1);
+
+    // FINESTRA 2: Percentuali in riga (Elenco A, Elenco B, Diff)
+    const box2 = createEl("div", "w2k-box");
+    box2.appendChild(createEl("h3", "section-title", "Confronto Percentuali (%)"));
+
+    const wrap2 = createEl("div", "ris-table-wrap");
+    const table2 = createEl("table", "ris-table");
+    const thead2 = document.createElement("thead");
+    const trH2 = document.createElement("tr");
+    trH2.appendChild(createEl("th", null, "Elenco"));
+    for (let p = 0; p < PCT_COLS.length; p++) {
+      trH2.appendChild(createEl("th", null, PCT_COLS[p].label));
+    }
+    thead2.appendChild(trH2);
+    table2.appendChild(thead2);
+
+    const tbody2 = document.createElement("tbody");
+
+    const trA = document.createElement("tr");
+    trA.appendChild(createEl("td", null, "Elenco A"));
+    for (let p = 0; p < PCT_COLS.length; p++) {
+      trA.appendChild(createEl("td", null, fmtNum(resA.pcts[PCT_COLS[p].key], 2) + "%"));
+    }
+    tbody2.appendChild(trA);
+
+    const trB = document.createElement("tr");
+    trB.appendChild(createEl("td", null, "Elenco B"));
+    for (let p = 0; p < PCT_COLS.length; p++) {
+      trB.appendChild(createEl("td", null, fmtNum(resB.pcts[PCT_COLS[p].key], 2) + "%"));
+    }
+    tbody2.appendChild(trB);
+
+    const trDiff = document.createElement("tr");
+    trDiff.appendChild(createEl("td", null, "Diff (B-A)"));
+    for (let p = 0; p < PCT_COLS.length; p++) {
+      const k = PCT_COLS[p].key;
+      const d = round2(resB.pcts[k] - resA.pcts[k]);
+      trDiff.appendChild(createEl("td", null, fmtSigned(d, 2) + "%"));
+    }
+    tbody2.appendChild(trDiff);
+
+    table2.appendChild(tbody2);
+    wrap2.appendChild(table2);
+    box2.appendChild(wrap2);
+    container.appendChild(box2);
   }
 
   function renderResults() {
