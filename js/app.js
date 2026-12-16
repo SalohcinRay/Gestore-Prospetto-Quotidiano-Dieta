@@ -5,6 +5,7 @@
   const auth = window.GPQD_AUTH;
   const reader = window.GPQD_READER;
   const uiRisultati = window.GPQD_UI_RISULTATI;
+  const uiSimulazione = window.GPQD_UI_SIMULAZIONE;
 
   let flashTimer = null;
 
@@ -28,13 +29,12 @@
     });
     localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
 
-    if (
-      tabName === "risultati" &&
-      auth.isAuthenticated() &&
-      reader.getSheetId() &&
-      !uiRisultati.hasData()
-    ) {
-      uiRisultati.refresh(null);
+    if (auth.isAuthenticated() && reader.getSheetId()) {
+      if (tabName === "risultati" && !uiRisultati.hasData()) {
+        uiRisultati.refresh(null);
+      } else if (tabName === "simulazione" && !uiSimulazione.hasFoods()) {
+        uiSimulazione.refreshFoods(null);
+      }
     }
   }
 
@@ -187,6 +187,7 @@
     registerServiceWorker();
 
     uiRisultati.init({ showFlash });
+    uiSimulazione.init({ showFlash });
 
     auth.init({
       onAuthChange: () => {
@@ -232,6 +233,7 @@
           if (reader.getSheetId()) {
             runReadDiagnostics();
             uiRisultati.refresh(null);
+            uiSimulazione.refreshFoods(null);
           }
         } catch (err) {
           errBox.textContent = err.message;
@@ -243,6 +245,7 @@
       .addEventListener("click", () => {
         auth.logout();
         uiRisultati.clearCache();
+        uiSimulazione.clearCatalog();
         document.getElementById("read-diagnostics").textContent =
           "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
         showFlash("Disconnesso");
@@ -257,6 +260,7 @@
           if (reader.getSheetId()) {
             runReadDiagnostics();
             uiRisultati.refresh(null);
+            uiSimulazione.refreshFoods(null);
           }
         } catch (err) {
           openSettingsModal();
@@ -277,8 +281,11 @@
     updateAuthUI();
     if (auth.isAuthenticated() && reader.getSheetId()) {
       runReadDiagnostics();
-      if (localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) === "risultati") {
+      const active = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
+      if (active === "risultati") {
         uiRisultati.refresh(null);
+      } else if (active === "simulazione") {
+        uiSimulazione.refreshFoods(null);
       }
     }
   });

@@ -522,6 +522,36 @@
     };
   }
 
+  async function loadNutrientiList() {
+  	const res = await apiGet("/values/Nutrienti!A3:K300?valueRenderOption=FORMATTED_VALUE");
+  	const rows = res.values || [];
+  	const foods = [];
+
+	for (let i = 0; i < rows.length; i++) {
+  	  const row = rows[i] || [];
+  	  const nome = row[0] !== undefined ? String(row[0]).trim() : "";
+  	  if (!nome) continue;
+
+	  foods.push({
+  		sheetRow: i + 3,
+  		nome,
+		energia: parseItalianNumber(row[1]),
+  		grassi: parseItalianNumber(row[2]),
+  		saturi: parseItalianNumber(row[3]),
+  		carboidrati: parseItalianNumber(row[4]),
+  		zuccheri: parseItalianNumber(row[5]),
+  		fibre: parseItalianNumber(row[6]),
+  		proteine: parseItalianNumber(row[7]),
+  		sale: parseItalianNumber(row[8]),
+		quantitaTipica: parseItalianNumber(row[9]),
+		nota: row[10] !== undefined ? String(row[10]).trim() : ""
+	  });
+	}
+
+	foods.sort((a, b) => a.nome.localeCompare(b.nome, "it", { sensitivity: "base" }));
+	return foods;
+  }
+
   window.GPQD_READER = {
     NUTRIENT_SPECS,
     MEAL_TYPES,
@@ -529,6 +559,7 @@
     getSheetId,
     apiGet,
     inspectSpreadsheet,
-    loadRisultatiData
-  };
+    loadRisultatiData,
+    loadNutrientiList
+  };;
 })();
