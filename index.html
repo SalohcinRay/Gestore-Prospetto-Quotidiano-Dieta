@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=7" />
+  <link rel="stylesheet" href="./css/style.css?v=9" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -99,66 +99,25 @@
         </div>
       </section>
 
-      <!-- VISTA SIMULAZIONE (Tappa 4) -->
+      <!-- VISTA SIMULAZIONE (Tappa 4 - Compatta) -->
       <section id="view-simulazione" class="tab-view">
-        <div class="w2k-box sim-toolbar-box">
-          <div class="sim-top-row">
-            <span id="sim-foods-status" class="sim-status-text">Alimenti: non caricati</span>
-            <div class="sim-top-btns">
-              <button type="button" id="btn-sim-reload" class="w2k-btn sim-small-btn">Aggiorna</button>
-              <button type="button" id="btn-sim-compare" class="w2k-btn sim-small-btn btn-primary-w2k">Confronta</button>
-            </div>
-          </div>
-
-          <div id="sim-target-bar" class="sim-target-bar hidden">
-            <button type="button" id="btn-sim-tab-a" class="w2k-btn sim-target-btn active">Elenco A</button>
-            <button type="button" id="btn-sim-tab-b" class="w2k-btn sim-target-btn">Elenco B</button>
-            <button type="button" id="btn-sim-copy-ab" class="w2k-btn sim-small-btn" title="Copia Elenco A in Elenco B">A â†’ B</button>
-          </div>
+        <div class="sim-top-strip">
+          <span id="sim-foods-status" class="sim-status-text">Alimenti: non caricati</span>
+          <button type="button" id="btn-sim-reload" class="w2k-btn sim-tiny-btn">Aggiorna</button>
         </div>
 
-        <!-- RIQUADRO AGGIUNTA ALIMENTO -->
-        <div class="w2k-box sim-add-box">
-          <div class="sim-search-wrap">
-            <label class="modal-field-label" for="sim-search-input">Cerca alimento (da Nutrienti)</label>
-            <input
-              type="text"
-              id="sim-search-input"
-              class="modal-input sim-search-input"
-              placeholder="Scrivi almeno 1 lettera (es. pasta, pollo, olio...)"
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <div id="sim-search-results" class="sim-search-results hidden"></div>
-          </div>
+        <!-- ELENCO A -->
+        <div id="sim-panel-a" class="w2k-box sim-panel"></div>
 
-          <div id="sim-selected-note" class="sim-selected-note hidden"></div>
-
-          <div class="sim-qty-row">
-            <label class="ris-label" for="sim-qty-input">Quantita (g/ml):</label>
-            <input
-              type="number"
-              id="sim-qty-input"
-              class="modal-input sim-qty-input"
-              min="0"
-              step="any"
-              placeholder="g"
-            />
-            <button type="button" id="btn-sim-add" class="w2k-btn btn-primary-w2k" disabled>Aggiungi</button>
-          </div>
+        <!-- PULSANTE CONFRONTA -->
+        <div class="sim-compare-bar">
+          <button type="button" id="btn-sim-compare" class="w2k-btn btn-primary-w2k sim-compare-btn">
+            Confronta
+          </button>
         </div>
 
-        <!-- ELENCO ALIMENTI ATTIVO -->
-        <div class="w2k-box sim-list-box">
-          <div class="sim-list-header">
-            <h3 id="sim-list-title" class="section-title" style="margin:0;">Elenco Simulazione</h3>
-            <button type="button" id="btn-sim-clear" class="w2k-btn sim-small-btn">Svuota</button>
-          </div>
-          <div id="sim-items-container" class="sim-items-container"></div>
-        </div>
-
-        <!-- RISULTATI SIMULAZIONE / CONFRONTO -->
-        <div id="sim-results-container" class="ris-content-area"></div>
+        <!-- ELENCO B (visibile solo quando Confronta è attivo) -->
+        <div id="sim-panel-b" class="w2k-box sim-panel hidden"></div>
       </section>
     </main>
 
@@ -239,7 +198,7 @@
   <script src="./js/auth.js?v=7"></script>
   <script src="./js/sheets-reader.js?v=7"></script>
   <script src="./js/ui-risultati.js?v=7"></script>
-  <script src="./js/ui-simulazione.js?v=8"></script>
+  <script src="./js/ui-simulazione.js?v=9"></script>
   <script src="./js/app.js?v=7"></script>
 </body>
 </html>

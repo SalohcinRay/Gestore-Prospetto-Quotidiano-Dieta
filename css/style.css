@@ -786,101 +786,104 @@ input, textarea, select {
 .ris-table td.meal-td-Acd { background-color: #e5ffff !important; }
 
 /* ==========================================================================
- * SCHERMATA SIMULAZIONE (TAPPA 4)
+ * SCHERMATA SIMULAZIONE (TAPPA 4 - COMPATTA SU SINGOLA SCHERMATA)
  * ========================================================================== */
-.sim-toolbar-box {
-  padding: 7px;
+.sim-top-strip {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px;
+  padding: 2px 2px 0 2px;
 }
 
-.sim-top-row {
+.sim-status-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.sim-tiny-btn {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+
+.sim-panel {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sim-panel.hidden {
+  display: none !important;
+}
+
+.sim-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
 
-.sim-status-text {
-  font-size: 12px;
-  font-weight: 700;
-  color: #222222;
-}
-
-.sim-top-btns {
-  display: flex;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.sim-small-btn {
-  padding: 4px 8px !important;
-  font-size: 12px !important;
-  white-space: nowrap;
-}
-
-.sim-small-btn.active-compare {
-  border-top: 1.5px solid var(--w2k-dark);
-  border-left: 1.5px solid var(--w2k-dark);
-  border-right: 1.5px solid var(--w2k-light);
-  border-bottom: 1.5px solid var(--w2k-light);
-  box-shadow: inset 1px 1px 0 var(--w2k-shadow), inset -1px -1px 0 var(--w2k-mid-light);
-  background-color: #c4c0b7;
-  color: #0a246a;
+.sim-panel-title {
+  margin: 0;
+  font-size: 12.5px;
   font-weight: 800;
-}
-
-.sim-target-bar {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 5px;
-}
-
-.sim-target-bar.hidden {
-  display: none !important;
-}
-
-.sim-target-btn {
-  padding: 5px 6px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-}
-
-.sim-target-btn.active {
-  border-top: 1.5px solid var(--w2k-dark);
-  border-left: 1.5px solid var(--w2k-dark);
-  border-right: 1.5px solid var(--w2k-light);
-  border-bottom: 1.5px solid var(--w2k-light);
-  box-shadow: inset 1px 1px 0 var(--w2k-shadow), inset -1px -1px 0 var(--w2k-mid-light);
-  background-color: #cfe0f5;
   color: #0a246a;
-  font-weight: 800 !important;
 }
 
-.sim-add-box {
+.sim-add-row {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  align-items: center;
+  gap: 4px;
+  position: relative;
 }
 
 .sim-search-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
   position: relative;
 }
 
 .sim-search-input {
-  margin-top: 2px;
+  width: 100%;
+  margin-top: 0 !important;
+  padding: 4px 6px !important;
+  font-size: 12.5px !important;
+}
+
+.sim-qty-input {
+  width: 58px !important;
+  margin-top: 0 !important;
+  padding: 4px 5px !important;
+  font-size: 12.5px !important;
+  text-align: right;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sim-add-btn {
+  padding: 4px 9px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  flex-shrink: 0;
 }
 
 .sim-search-results {
-  max-height: 175px;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 145px;
   overflow-y: auto;
   background-color: #ffffff;
   border-top: 1px solid var(--w2k-dark);
   border-left: 1.5px solid var(--w2k-dark);
   border-right: 1.5px solid var(--w2k-light);
-  border-bottom: 1.5px solid var(--w2k-light);
-  margin-top: 2px;
+  border-bottom: 1.5px solid var(--w2k-dark);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
 }
 
 .sim-search-results.hidden {
@@ -893,13 +896,13 @@ input, textarea, select {
   background: #ffffff;
   border: 0;
   border-bottom: 1px solid #e6e6e6;
-  padding: 7px 8px;
-  font-size: 13px;
+  padding: 6px 7px;
+  font-size: 12px;
   color: #111111;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
 }
 
@@ -915,7 +918,7 @@ input, textarea, select {
 }
 
 .sim-search-item-meta {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--w2k-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -924,8 +927,8 @@ input, textarea, select {
 .sim-selected-note {
   background-color: #faf7e2;
   border: 1px solid #c9bc73;
-  padding: 4px 7px;
-  font-size: 12px;
+  padding: 2px 6px;
+  font-size: 11px;
   color: #3b3200;
   border-radius: 2px;
 }
@@ -934,66 +937,32 @@ input, textarea, select {
   display: none !important;
 }
 
-.sim-qty-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sim-qty-input {
-  width: 90px !important;
-  margin-top: 0 !important;
-  text-align: right;
-  font-weight: 700;
-}
-
-.sim-qty-row .w2k-btn {
-  margin-left: auto;
-  padding: 7px 14px;
-}
-
-.sim-list-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sim-list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
 .sim-items-container {
   background-color: #ffffff;
   border-top: 1.5px solid var(--w2k-dark);
   border-left: 1.5px solid var(--w2k-dark);
   border-right: 1.5px solid var(--w2k-light);
   border-bottom: 1.5px solid var(--w2k-light);
-  max-height: 190px;
+  max-height: 92px;
   overflow-y: auto;
 }
 
 .sim-item-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 7px;
-  border-bottom: 1px solid #e6e6e6;
-  font-size: 12.5px;
+  gap: 5px;
+  padding: 3px 6px;
+  border-bottom: 1px solid #ececec;
+  font-size: 12px;
 }
 
 .sim-item-row:last-child {
   border-bottom: 0;
 }
 
-.sim-item-info {
+.sim-item-name {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.sim-item-name {
   font-weight: 700;
   color: #111111;
   overflow: hidden;
@@ -1001,17 +970,46 @@ input, textarea, select {
   white-space: nowrap;
 }
 
-.sim-item-sub {
+.sim-item-kcal {
   font-size: 11px;
   color: var(--w2k-muted);
+  white-space: nowrap;
 }
 
 .sim-item-qty-edit {
-  width: 64px;
-  padding: 3px 5px;
-  font-size: 12.5px;
+  width: 52px;
+  padding: 2px 4px;
+  font-size: 11.5px;
   font-weight: 700;
   text-align: right;
+  background-color: #ffffff;
+  border-top: 1px solid var(--w2k-dark);
+  border-left: 1px solid var(--w2k-dark);
+  border-right: 1px solid var(--w2k-light);
+  border-bottom: 1px solid var(--w2k-light);
+}
+
+.sim-item-del-btn {
+  padding: 1px 6px !important;
+  font-size: 11px !important;
+  color: var(--w2k-red);
+  font-weight: 800 !important;
+  flex-shrink: 0;
+}
+
+.sim-empty-msg {
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--w2k-muted);
+}
+
+/* PROSPETTO 2 RIGHE (KCAL+GRAMMI / PERCENTUALI) */
+.sim-macro-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10.5px;
   background-color: #ffffff;
   border-top: 1.5px solid var(--w2k-dark);
   border-left: 1.5px solid var(--w2k-dark);
@@ -1019,17 +1017,42 @@ input, textarea, select {
   border-bottom: 1.5px solid var(--w2k-light);
 }
 
-.sim-item-del-btn {
-  padding: 3px 7px !important;
-  font-size: 12px !important;
-  color: var(--w2k-red);
-  font-weight: 800 !important;
-  flex-shrink: 0;
+.sim-macro-table th,
+.sim-macro-table td {
+  border: 1px solid #cccccc;
+  padding: 3px 1px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sim-empty-msg {
-  padding: 12px 8px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--w2k-muted);
+.sim-macro-table th {
+  background-color: #e4e1da;
+  color: #111111;
+  font-weight: 800;
+  font-size: 10px;
+}
+
+.sim-macro-table tr.sim-row-vals td {
+  font-weight: 700;
+  color: #111111;
+  background-color: #ffffff;
+}
+
+.sim-macro-table tr.sim-row-pcts td {
+  font-weight: 700;
+  color: #0a246a;
+  background-color: #f3f6fb;
+}
+
+.sim-compare-bar {
+  display: flex;
+  justify-content: center;
+}
+
+.sim-compare-btn {
+  width: 100%;
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
 }

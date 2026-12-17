@@ -1,4 +1,4 @@
-const CACHE_NAME = "gpqd-shell-v8";
+const CACHE_NAME = "gpqd-shell-v9";
 const ASSETS = [
   "./",
   "./index.html",
