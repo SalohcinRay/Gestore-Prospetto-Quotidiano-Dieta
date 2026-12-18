@@ -140,9 +140,9 @@
     const titleText =
       listKey === "A"
         ? compareMode
-          ? "Elenco A (" + lists.A.length + ")"
-          : "Elenco Simulazione (" + lists.A.length + ")"
-        : "Elenco B (" + lists.B.length + ")";
+          ? "Pasto di Piero"
+          : "Proposta di pasto"
+          : "Pasto di Gianni";
     header.appendChild(createEl("h3", "sim-panel-title", titleText));
 
     const clearBtn = createEl("button", "w2k-btn sim-tiny-btn", "Svuota");
