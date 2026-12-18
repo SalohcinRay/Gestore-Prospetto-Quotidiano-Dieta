@@ -786,33 +786,45 @@ input, textarea, select {
 .ris-table td.meal-td-Acd { background-color: #e5ffff !important; }
 
 /* ==========================================================================
- * SCHERMATA SIMULAZIONE (TAPPA 4 - COMPATTA SU SINGOLA SCHERMATA)
+ * SCHERMATA SIMULAZIONE (OTTIMIZZATA A TUTTO SCHERMO)
  * ========================================================================== */
+#view-simulazione.tab-view.active {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .sim-top-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   padding: 2px 2px 0 2px;
+  flex-shrink: 0;
 }
 
 .sim-status-text {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #222222;
 }
 
 .sim-tiny-btn {
-  padding: 2px 7px !important;
-  font-size: 11px !important;
+  padding: 4px 9px !important;
+  font-size: 12px !important;
   white-space: nowrap;
 }
 
 .sim-panel {
-  padding: 6px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 7px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .sim-panel.hidden {
@@ -824,11 +836,12 @@ input, textarea, select {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .sim-panel-title {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #0a246a;
 }
@@ -836,8 +849,9 @@ input, textarea, select {
 .sim-add-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   position: relative;
+  flex-shrink: 0;
 }
 
 .sim-search-wrap {
@@ -849,23 +863,23 @@ input, textarea, select {
 .sim-search-input {
   width: 100%;
   margin-top: 0 !important;
-  padding: 4px 6px !important;
-  font-size: 12.5px !important;
+  padding: 6px 8px !important;
+  font-size: 13.5px !important;
 }
 
 .sim-qty-input {
-  width: 58px !important;
+  width: 64px !important;
   margin-top: 0 !important;
-  padding: 4px 5px !important;
-  font-size: 12.5px !important;
+  padding: 6px 6px !important;
+  font-size: 13.5px !important;
   text-align: right;
   font-weight: 700;
   flex-shrink: 0;
 }
 
 .sim-add-btn {
-  padding: 4px 9px !important;
-  font-size: 13px !important;
+  padding: 6px 12px !important;
+  font-size: 14px !important;
   font-weight: 800 !important;
   flex-shrink: 0;
 }
@@ -876,7 +890,7 @@ input, textarea, select {
   left: 0;
   right: 0;
   z-index: 40;
-  max-height: 145px;
+  max-height: 170px;
   overflow-y: auto;
   background-color: #ffffff;
   border-top: 1px solid var(--w2k-dark);
@@ -896,13 +910,13 @@ input, textarea, select {
   background: #ffffff;
   border: 0;
   border-bottom: 1px solid #e6e6e6;
-  padding: 6px 7px;
-  font-size: 12px;
+  padding: 8px 8px;
+  font-size: 13px;
   color: #111111;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 6px;
   cursor: pointer;
 }
 
@@ -918,7 +932,7 @@ input, textarea, select {
 }
 
 .sim-search-item-meta {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--w2k-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -927,10 +941,11 @@ input, textarea, select {
 .sim-selected-note {
   background-color: #faf7e2;
   border: 1px solid #c9bc73;
-  padding: 2px 6px;
-  font-size: 11px;
+  padding: 3px 7px;
+  font-size: 11.5px;
   color: #3b3200;
   border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .sim-selected-note.hidden {
@@ -938,22 +953,23 @@ input, textarea, select {
 }
 
 .sim-items-container {
+  flex: 1 1 0;
+  min-height: 56px;
+  overflow-y: auto;
   background-color: #ffffff;
   border-top: 1.5px solid var(--w2k-dark);
   border-left: 1.5px solid var(--w2k-dark);
   border-right: 1.5px solid var(--w2k-light);
   border-bottom: 1.5px solid var(--w2k-light);
-  max-height: 92px;
-  overflow-y: auto;
 }
 
 .sim-item-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
+  gap: 6px;
+  padding: 6px 8px;
   border-bottom: 1px solid #ececec;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .sim-item-row:last-child {
@@ -971,15 +987,15 @@ input, textarea, select {
 }
 
 .sim-item-kcal {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--w2k-muted);
   white-space: nowrap;
 }
 
 .sim-item-qty-edit {
-  width: 52px;
-  padding: 2px 4px;
-  font-size: 11.5px;
+  width: 56px;
+  padding: 4px 5px;
+  font-size: 13px;
   font-weight: 700;
   text-align: right;
   background-color: #ffffff;
@@ -990,17 +1006,17 @@ input, textarea, select {
 }
 
 .sim-item-del-btn {
-  padding: 1px 6px !important;
-  font-size: 11px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
   color: var(--w2k-red);
   font-weight: 800 !important;
   flex-shrink: 0;
 }
 
 .sim-empty-msg {
-  padding: 7px 6px;
+  padding: 12px 8px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--w2k-muted);
 }
 
@@ -1009,18 +1025,19 @@ input, textarea, select {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 10.5px;
+  font-size: 11.5px;
   background-color: #ffffff;
   border-top: 1.5px solid var(--w2k-dark);
   border-left: 1.5px solid var(--w2k-dark);
   border-right: 1.5px solid var(--w2k-light);
   border-bottom: 1.5px solid var(--w2k-light);
+  flex-shrink: 0;
 }
 
 .sim-macro-table th,
 .sim-macro-table td {
   border: 1px solid #cccccc;
-  padding: 3px 1px;
+  padding: 5px 1px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1031,7 +1048,7 @@ input, textarea, select {
   background-color: #e4e1da;
   color: #111111;
   font-weight: 800;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sim-macro-table tr.sim-row-vals td {
@@ -1049,10 +1066,11 @@ input, textarea, select {
 .sim-compare-bar {
   display: flex;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .sim-compare-btn {
   width: 100%;
-  padding: 6px 10px !important;
-  font-size: 12.5px !important;
+  padding: 8px 10px !important;
+  font-size: 13px !important;
 }
