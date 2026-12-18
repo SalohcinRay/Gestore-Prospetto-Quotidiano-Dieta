@@ -7,6 +7,7 @@
   const uiRisultati = window.GPQD_UI_RISULTATI;
   const uiSimulazione = window.GPQD_UI_SIMULAZIONE;
   const uiPasto = window.GPQD_UI_PASTO;
+  const uiAlimento = window.GPQD_UI_ALIMENTO;
 
   let flashTimer = null;
 
@@ -195,6 +196,13 @@
       showFlash,
       onMealSaved: () => {
         uiRisultati.clearCache();
+      }
+    });
+    uiAlimento.init({
+      showFlash,
+      onFoodSaved: () => {
+        uiPasto.refreshFoods(null);
+        uiSimulazione.refreshFoods(null);
       }
     });
 

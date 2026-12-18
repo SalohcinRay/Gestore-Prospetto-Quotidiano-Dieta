@@ -183,12 +183,128 @@
     return authorizedPutValues(sheetName, a1Range, valuesMatrix);
   }
 
+  // (b) Controllo preliminare per nuovo alimento in Nutrienti (A3:K300)
+  async function prepareNutrientWrite(foodName) {
+    const cleanName = String(foodName || "").trim();
+    if (!cleanName) {
+      throw new Error("Inserisci il nome dell'alimento.");
+    }
+
+    const res = await apiGet("/values/Nutrienti!A3:K300?valueRenderOption=FORMATTED_VALUE");
+    const rows = res.values || [];
+    const targetLower = cleanName.toLowerCase();
+
+    let firstEmptyRow = -1;
+
+    for (let i = 0; i < 298; i++) {
+      const sheetRow = i + 3;
+      const row = rows[i] || [];
+      const colA = row[0] !== undefined ? String(row[0]).trim() : "";
+
+      if (colA && colA.toLowerCase() === targetLower) {
+        return {
+          duplicate: true,
+          duplicateRow: sheetRow,
+          isFull: false,
+          targetRow: -1
+        };
+      }
+
+      const isRowEmpty = row.every((cell) => String(cell === undefined || cell === null ? "" : cell).trim() === "");
+      if (isRowEmpty && firstEmptyRow === -1) {
+        firstEmptyRow = sheetRow;
+      }
+    }
+
+    if (firstEmptyRow === -1) {
+      return {
+        duplicate: false,
+        duplicateRow: -1,
+        isFull: true,
+        targetRow: -1
+      };
+    }
+
+    return {
+      duplicate: false,
+      duplicateRow: -1,
+      isFull: false,
+      targetRow: firstEmptyRow
+    };
+  }
+
+  // (b) Rilettura + Scrittura Nuovo Alimento su Nutrienti!A{r}:K{r}
+  async function writeNutrient(params) {
+    const targetRow = Number(params.targetRow);
+    const nome = String(params.nome || "").trim();
+
+    if (!Number.isInteger(targetRow) || targetRow < 3 || targetRow > 300) {
+      throw new Error("Riga non valida su Nutrienti (ammesso 3-300): " + targetRow);
+    }
+    if (!nome) {
+      throw new Error("Nome alimento mancante.");
+    }
+
+    const energia = parseDecimalNumber(params.energia);
+    const grassi = parseDecimalNumber(params.grassi);
+    const saturi = parseDecimalNumber(params.saturi);
+    const carboidrati = parseDecimalNumber(params.carboidrati);
+    const zuccheri = parseDecimalNumber(params.zuccheri);
+    const fibre = parseDecimalNumber(params.fibre);
+    const proteine = parseDecimalNumber(params.proteine);
+    const sale = parseDecimalNumber(params.sale);
+
+    const nums = [energia, grassi, saturi, carboidrati, zuccheri, fibre, proteine, sale];
+    if (nums.some((n) => !Number.isFinite(n) || n < 0)) {
+      throw new Error("Uno o piu valori nutrizionali non sono numeri validi (>= 0).");
+    }
+
+    let quantitaTipica = "";
+    if (String(params.quantitaTipica || "").trim() !== "") {
+      const q = parseDecimalNumber(params.quantitaTipica);
+      if (!Number.isFinite(q) || q < 0) {
+        throw new Error("Quantita tipica non valida.");
+      }
+      quantitaTipica = q;
+    }
+
+    const nota = String(params.nota || "").trim();
+
+    // Rilettura obbligatoria prima di scrivere
+    const check = await prepareNutrientWrite(nome);
+    if (check.duplicate) {
+      throw new Error("Esiste gia un alimento chiamato '" + nome + "' (riga " + check.duplicateRow + ").");
+    }
+    if (check.isFull || check.targetRow !== targetRow) {
+      throw new Error("La riga " + targetRow + " non e piu libera. Riprova.");
+    }
+
+    const a1Range = "A" + targetRow + ":K" + targetRow;
+    const rowValues = [
+      nome,
+      energia,
+      grassi,
+      saturi,
+      carboidrati,
+      zuccheri,
+      fibre,
+      proteine,
+      sale,
+      quantitaTipica,
+      nota
+    ];
+
+    return authorizedPutValues("Nutrienti", a1Range, [rowValues]);
+  }
+
   window.GPQD_GUARD = {
     ALLOWED_MEAL_TYPES,
     ALLOWED_BG_VALUES,
     parseDecimalNumber,
     colIndexToLetter,
     isWriting: () => writeInProgress,
-    writeMeal
+    writeMeal,
+    prepareNutrientWrite,
+    writeNutrient
   };
 })();

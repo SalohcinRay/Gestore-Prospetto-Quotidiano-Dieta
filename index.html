@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=12" />
+  <link rel="stylesheet" href="./css/style.css?v=13" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -141,11 +141,69 @@
         </div>
       </section>
 
-      <!-- VISTA ALIMENTO (Placeholder) -->
+  <!-- VISTA ALIMENTO (Tappa 5b) -->
       <section id="view-alimento" class="tab-view">
-        <div class="w2k-box">
-          <h2 class="section-title">Nuovo Alimento in Nutrienti</h2>
-          <p class="info-text">Funzione prevista nelle prossime tappe (colonne A-K del foglio Nutrienti).</p>
+        <div class="w2k-box pasto-form-box">
+          <div class="sim-panel-header">
+            <h2 class="section-title" style="margin:0;">Nuovo Alimento (valori per 100 g/ml)</h2>
+            <button type="button" id="btn-alim-reset" class="w2k-btn sim-tiny-btn">Pulisci</button>
+          </div>
+
+          <div class="modal-field-group" style="margin-bottom:4px;">
+            <label class="modal-field-label" for="alim-nome">Nome alimento (colonna A) *</label>
+            <input type="text" id="alim-nome" class="modal-input" placeholder="es. Yogurt greco 0%" autocomplete="off" />
+          </div>
+
+          <div class="alimento-grid-2">
+            <div>
+              <label class="modal-field-label" for="alim-energia">Energia kcal (B) *</label>
+              <input type="text" inputmode="decimal" id="alim-energia" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-qtipica">Q.ta tipica g/ml (J)</label>
+              <input type="text" inputmode="decimal" id="alim-qtipica" class="modal-input" placeholder="es. 150" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-grassi">Grassi g (C)</label>
+              <input type="text" inputmode="decimal" id="alim-grassi" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-saturi">di cui saturi g (D)</label>
+              <input type="text" inputmode="decimal" id="alim-saturi" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-carboidrati">Carboidrati g (E)</label>
+              <input type="text" inputmode="decimal" id="alim-carboidrati" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-zuccheri">di cui zuccheri g (F)</label>
+              <input type="text" inputmode="decimal" id="alim-zuccheri" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-fibre">Fibre g (G)</label>
+              <input type="text" inputmode="decimal" id="alim-fibre" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-proteine">Proteine g (H)</label>
+              <input type="text" inputmode="decimal" id="alim-proteine" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-sale">Sale g (I)</label>
+              <input type="text" inputmode="decimal" id="alim-sale" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-nota">Nota (K)</label>
+              <input type="text" id="alim-nota" class="modal-input" placeholder="es. 1 vasetto" autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="alim-preview-box" class="ris-meta-strip hidden"></div>
+
+          <button type="button" id="btn-alim-submit" class="w2k-btn btn-primary-w2k pasto-submit-btn" disabled>
+            Aggiungi Alimento in Nutrienti
+          </button>
+
+          <div id="alim-feedback-box" class="pasto-feedback-box hidden"></div>
         </div>
       </section>
 
@@ -258,13 +316,14 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=12"></script>
-  <script src="./js/auth.js?v=12"></script>
-  <script src="./js/sheets-reader.js?v=12"></script>
-  <script src="./js/sheets-guard.js?v=12"></script>
-  <script src="./js/ui-pasto.js?v=12"></script>
-  <script src="./js/ui-risultati.js?v=12"></script>
-  <script src="./js/ui-simulazione.js?v=12"></script>
-  <script src="./js/app.js?v=12"></script>
+  <script src="./js/config.js?v=13"></script>
+  <script src="./js/auth.js?v=13"></script>
+  <script src="./js/sheets-reader.js?v=13"></script>
+  <script src="./js/sheets-guard.js?v=13"></script>
+  <script src="./js/ui-pasto.js?v=13"></script>
+  <script src="./js/ui-risultati.js?v=13"></script>
+  <script src="./js/ui-simulazione.js?v=13"></script>
+  <script src="./js/ui-alimento.js?v=13"></script>
+  <script src="./js/app.js?v=13"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "gpqd-shell-v12";
+const CACHE_NAME = "gpqd-shell-v13";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ASSETS = [
   "./js/app.js",
   "./js/sheets-guard.js",
   "./js/ui-pasto.js"
+  "./js/ui-alimento.js"
 ];
 
 self.addEventListener("install", (event) => {

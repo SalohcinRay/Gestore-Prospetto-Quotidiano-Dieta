@@ -1146,3 +1146,15 @@ input, textarea, select {
   color: #a80000;
   border: 1.5px solid #c40000;
 }
+
+.alimento-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
+
+.alimento-grid-2 .modal-input {
+  margin-top: 2px;
+  padding: 6px 7px;
+  font-size: 13.5px;
+}
