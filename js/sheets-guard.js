@@ -1,0 +1,194 @@
+(function () {
+  "use strict";
+
+  const { STORAGE_KEYS, MONTHLY_SHEET_REGEX } = window.GPQD_CONFIG;
+  const { authorizedFetch } = window.GPQD_AUTH;
+  const { apiGet } = window.GPQD_READER;
+
+  const ALLOWED_MEAL_TYPES = ["Clz", "Prz", "Cen", "Ser", "Out", "Acd"];
+  const ALLOWED_BG_VALUES = ["Sì", "No"];
+
+  let writeInProgress = false;
+
+  function getSheetId() {
+    return (localStorage.getItem(STORAGE_KEYS.SHEET_ID) || "").trim();
+  }
+
+  function parseDecimalNumber(raw) {
+    if (typeof raw === "number") {
+      return Number.isFinite(raw) ? raw : NaN;
+    }
+    const str = String(raw === null || raw === undefined ? "" : raw).trim();
+    if (!str) return NaN;
+    // Accetta decimali con la virgola (es. 12,5) o con il punto (es. 12.5)
+    const normalized = str.replace(/\s+/g, "").replace(",", ".");
+    if (!/^-?\d+(\.\d+)?$/.test(normalized)) return NaN;
+    const num = Number(normalized);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function colIndexToLetter(zeroBasedIdx) {
+    let n = zeroBasedIdx + 1;
+    let out = "";
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      out = String.fromCharCode(65 + rem) + out;
+      n = Math.floor((n - 1) / 26);
+    }
+    return out;
+  }
+
+  function validateAuthorizedRange(sheetName, a1Range) {
+    // 1. Nutrienti!A{r}:K{r} con 3 <= r <= 300
+    if (sheetName === "Nutrienti") {
+      const m = a1Range.match(/^A(\d+):K(\d+)$/);
+      if (!m || m[1] !== m[2]) {
+        throw new Error("Intervallo non autorizzato su Nutrienti: " + a1Range);
+      }
+      const row = Number(m[1]);
+      if (row < 3 || row > 300) {
+        throw new Error("Riga non autorizzata su Nutrienti (ammesso 3-300): " + row);
+      }
+      return true;
+    }
+
+    // 2. Risultati!BG{r} con r >= 2
+    if (sheetName === "Risultati") {
+      const m = a1Range.match(/^BG(\d+)$/);
+      if (!m) {
+        throw new Error("Intervallo non autorizzato su Risultati: " + a1Range);
+      }
+      const row = Number(m[1]);
+      if (row < 2) {
+        throw new Error("Riga non autorizzata su Risultati: " + row);
+      }
+      return true;
+    }
+
+    // 3. Foglio mensile!{col}{r-1}:{col}{r+1} con col in B..Z
+    if (MONTHLY_SHEET_REGEX.test(sheetName)) {
+      const m = a1Range.match(/^([B-Z])(\d+):([B-Z])(\d+)$/);
+      if (!m || m[1] !== m[3]) {
+        throw new Error("Intervallo non autorizzato su " + sheetName + ": " + a1Range);
+      }
+      const rStart = Number(m[2]);
+      const rEnd = Number(m[4]);
+      if (rStart < 3 || rEnd !== rStart + 2) {
+        throw new Error("Blocco righe non autorizzato su " + sheetName + ": " + a1Range);
+      }
+      return true;
+    }
+
+    throw new Error("Foglio non autorizzato alla scrittura: " + sheetName);
+  }
+
+  async function authorizedPutValues(sheetName, a1Range, valuesMatrix) {
+    validateAuthorizedRange(sheetName, a1Range);
+
+    if (writeInProgress) {
+      throw new Error("Salvataggio gia in corso. Attendi il completamento.");
+    }
+
+    const sheetId = getSheetId();
+    if (!sheetId) {
+      throw new Error("ID del foglio Google non configurato.");
+    }
+
+    writeInProgress = true;
+    try {
+      const fullRange = sheetName + "!" + a1Range;
+      const url =
+        "https://sheets.googleapis.com/v4/spreadsheets/" +
+        encodeURIComponent(sheetId) +
+        "/values/" +
+        encodeURIComponent(fullRange) +
+        "?valueInputOption=RAW";
+
+      const res = await authorizedFetch(url, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          range: fullRange,
+          majorDimension: "ROWS",
+          values: valuesMatrix
+        })
+      });
+
+      if (!res.ok) {
+        let detail = "Errore HTTP " + res.status;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.error && errJson.error.message) {
+            detail = errJson.error.message;
+          }
+        } catch (_) {}
+        throw new Error(detail);
+      }
+
+      return await res.json();
+    } finally {
+      writeInProgress = false;
+    }
+  }
+
+  // (a) Pre-check + Scrittura Pasto su foglio mensile
+  async function writeMeal(params) {
+    const sheetName = String(params.sheetName || "").trim();
+    const dateRow = Number(params.dateRow);
+    const colLetter = String(params.colLetter || "").trim().toUpperCase();
+    const mealType = String(params.mealType || "").trim();
+    const foodName = String(params.foodName || "").trim();
+    const quantity = parseDecimalNumber(params.quantity);
+
+    if (!MONTHLY_SHEET_REGEX.test(sheetName)) {
+      throw new Error("Foglio mensile non valido: " + sheetName);
+    }
+    if (!Number.isInteger(dateRow) || dateRow < 4) {
+      throw new Error("Riga data non valida: " + dateRow);
+    }
+    if (!/^[B-Z]$/.test(colLetter)) {
+      throw new Error("Colonna non valida (ammesso B-Z): " + colLetter);
+    }
+    if (!ALLOWED_MEAL_TYPES.includes(mealType)) {
+      throw new Error("Tipologia pasto non valida: " + mealType);
+    }
+    if (!foodName) {
+      throw new Error("Nome alimento mancante.");
+    }
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new Error("Quantita non valida.");
+    }
+
+    // Rilettura obbligatoria di controllo prima di scrivere
+    const checkRange =
+      encodeURIComponent(sheetName + "!" + colLetter + (dateRow - 1) + ":" + colLetter + dateRow);
+    const checkRes = await apiGet("/values/" + checkRange + "?valueRenderOption=FORMATTED_VALUE");
+    const checkRows = checkRes.values || [];
+    const curType = checkRows[0] && checkRows[0][0] ? String(checkRows[0][0]).trim() : "";
+    const curFood = checkRows[1] && checkRows[1][0] ? String(checkRows[1][0]).trim() : "";
+
+    if (curType !== "" || curFood !== "") {
+      throw new Error(
+        "La colonna " +
+          colLetter +
+          " non e piu libera (contiene gia dati). Ricarica e riprova."
+      );
+    }
+
+    const a1Range = colLetter + (dateRow - 1) + ":" + colLetter + (dateRow + 1);
+    const valuesMatrix = [[mealType], [foodName], [quantity]];
+
+    return authorizedPutValues(sheetName, a1Range, valuesMatrix);
+  }
+
+  window.GPQD_GUARD = {
+    ALLOWED_MEAL_TYPES,
+    ALLOWED_BG_VALUES,
+    parseDecimalNumber,
+    colIndexToLetter,
+    isWriting: () => writeInProgress,
+    writeMeal
+  };
+})();

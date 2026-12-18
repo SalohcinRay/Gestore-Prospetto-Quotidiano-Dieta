@@ -1074,3 +1074,75 @@ input, textarea, select {
   padding: 8px 10px !important;
   font-size: 13px !important;
 }
+
+/* ==========================================================================
+ * SCHERMATA PASTO E FEEDBACK SCRITTURA (TAPPA 5)
+ * ========================================================================== */
+.pasto-form-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pasto-types-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.pasto-type-btn {
+  padding: 6px 2px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  text-align: center;
+  background-color: #666666 !important;
+}
+
+.pasto-type-btn.meal-btn-Clz { color: #ff0000 !important; }
+.pasto-type-btn.meal-btn-Prz { color: #ffff00 !important; }
+.pasto-type-btn.meal-btn-Cen { color: #e2a2c4 !important; }
+.pasto-type-btn.meal-btn-Ser { color: #f9cb9c !important; }
+.pasto-type-btn.meal-btn-Out { color: #ffffff !important; }
+.pasto-type-btn.meal-btn-Acd { color: #00ffff !important; }
+
+.pasto-type-btn.active {
+  outline: 2.5px solid #0a246a;
+  outline-offset: -2px;
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.55) !important;
+}
+
+.pasto-submit-btn {
+  width: 100%;
+  padding: 9px 10px !important;
+  font-size: 13.5px !important;
+}
+
+.pasto-feedback-box {
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 2px;
+  line-height: 1.35;
+}
+
+.pasto-feedback-box.hidden {
+  display: none !important;
+}
+
+.pasto-feedback-box.info {
+  background-color: #eef4fc;
+  color: #0a246a;
+  border: 1px solid #8aa6cc;
+}
+
+.pasto-feedback-box.success {
+  background-color: #dff2df;
+  color: #145a14;
+  border: 1.5px solid #1f7a1f;
+}
+
+.pasto-feedback-box.error {
+  background-color: #fde8e8;
+  color: #a80000;
+  border: 1.5px solid #c40000;
+}

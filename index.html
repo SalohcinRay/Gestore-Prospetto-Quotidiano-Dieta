@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=10" />
+  <link rel="stylesheet" href="./css/style.css?v=12" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -37,12 +37,62 @@
     </div>
 
     <main id="main-area" class="main-area">
-      <!-- VISTA PASTO (Placeholder) -->
+  <!-- VISTA PASTO (Tappa 5a) -->
       <section id="view-pasto" class="tab-view active">
-        <div class="w2k-box">
-          <h2 class="section-title">Aggiungi Pasto (prossima tappa)</h2>
-          <p class="info-text">Qui inserirai data, tipologia (Clz, Prz, Cen, Ser, Out, Acd), alimento e quantita.</p>
+        <div class="w2k-box pasto-form-box">
+          <div class="sim-top-strip" style="padding:0 0 4px 0;">
+            <span id="pasto-foods-status" class="sim-status-text">Alimenti: non caricati</span>
+            <button type="button" id="btn-pasto-reload" class="w2k-btn sim-tiny-btn">Aggiorna</button>
+          </div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-date-input">Data</label>
+            <input type="date" id="pasto-date-input" class="modal-input" />
+          </div>
+
+          <div class="modal-field-group">
+            <span class="modal-field-label">Tipologia</span>
+            <div id="pasto-types-grid" class="pasto-types-grid"></div>
+          </div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-search-input">Alimento (da Nutrienti)</label>
+            <div class="sim-search-wrap">
+              <input
+                type="text"
+                id="pasto-search-input"
+                class="modal-input"
+                placeholder="Cerca e scegli dall'elenco..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div id="pasto-search-results" class="sim-search-results hidden"></div>
+            </div>
+          </div>
+
+          <div id="pasto-selected-note" class="sim-selected-note hidden"></div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-qty-input">Quantita (g o ml, anche con virgola)</label>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="pasto-qty-input"
+              class="modal-input"
+              placeholder="es. 80 oppure 12,5"
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="pasto-preview-box" class="ris-meta-strip hidden"></div>
+
+          <button type="button" id="btn-pasto-submit" class="w2k-btn btn-primary-w2k pasto-submit-btn" disabled>
+            Inserisci Pasto nel Foglio
+          </button>
+
+          <div id="pasto-feedback-box" class="pasto-feedback-box hidden"></div>
         </div>
+
         <div id="connection-summary-box" class="w2k-box">
           <h3 class="section-title">Stato collegamento foglio</h3>
           <div id="read-diagnostics" class="diag-list">
@@ -123,7 +173,7 @@
 
     <footer class="status-bar">
       <span id="status-bar-sheet" class="status-cell">Foglio: non collegato</span>
-      <span id="status-bar-mode" class="status-cell-right">SOLO LETTURA</span>
+      <span id="status-bar-mode" class="status-cell-right">ATTIVO</span>
     </footer>
   </div>
 
@@ -138,6 +188,20 @@
       <div id="day-detail-body" class="modal-body"></div>
       <div class="modal-actions">
         <button type="button" id="btn-day-detail-close" class="w2k-btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFERMA SCRITTURA -->
+  <div id="confirm-write-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-write-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="confirm-write-title">Conferma Scrittura sul Foglio</span>
+      </div>
+      <div id="confirm-write-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-write-cancel" class="w2k-btn">Annulla</button>
+        <button type="button" id="btn-confirm-write-ok" class="w2k-btn btn-primary-w2k">Conferma e Scrivi</button>
       </div>
     </div>
   </div>
@@ -194,11 +258,13 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=7"></script>
-  <script src="./js/auth.js?v=7"></script>
-  <script src="./js/sheets-reader.js?v=7"></script>
-  <script src="./js/ui-risultati.js?v=7"></script>
-  <script src="./js/ui-simulazione.js?v=11"></script>
-  <script src="./js/app.js?v=7"></script>
+  <script src="./js/config.js?v=12"></script>
+  <script src="./js/auth.js?v=12"></script>
+  <script src="./js/sheets-reader.js?v=12"></script>
+  <script src="./js/sheets-guard.js?v=12"></script>
+  <script src="./js/ui-pasto.js?v=12"></script>
+  <script src="./js/ui-risultati.js?v=12"></script>
+  <script src="./js/ui-simulazione.js?v=12"></script>
+  <script src="./js/app.js?v=12"></script>
 </body>
 </html>

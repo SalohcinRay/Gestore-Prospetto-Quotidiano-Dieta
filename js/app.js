@@ -6,6 +6,7 @@
   const reader = window.GPQD_READER;
   const uiRisultati = window.GPQD_UI_RISULTATI;
   const uiSimulazione = window.GPQD_UI_SIMULAZIONE;
+  const uiPasto = window.GPQD_UI_PASTO;
 
   let flashTimer = null;
 
@@ -34,6 +35,8 @@
         uiRisultati.refresh(null);
       } else if (tabName === "simulazione" && !uiSimulazione.hasFoods()) {
         uiSimulazione.refreshFoods(null);
+      } else if (tabName === "pasto" && !uiPasto.hasFoods()) {
+        uiPasto.refreshFoods(null);
       }
     }
   }
@@ -188,6 +191,12 @@
 
     uiRisultati.init({ showFlash });
     uiSimulazione.init({ showFlash });
+    uiPasto.init({
+      showFlash,
+      onMealSaved: () => {
+        uiRisultati.clearCache();
+      }
+    });
 
     auth.init({
       onAuthChange: () => {
@@ -234,6 +243,7 @@
             runReadDiagnostics();
             uiRisultati.refresh(null);
             uiSimulazione.refreshFoods(null);
+            uiPasto.refreshFoods(null);
           }
         } catch (err) {
           errBox.textContent = err.message;
@@ -246,6 +256,7 @@
         auth.logout();
         uiRisultati.clearCache();
         uiSimulazione.clearCatalog();
+        uiPasto.clearCatalog();
         document.getElementById("read-diagnostics").textContent =
           "Disconnesso. Accedi di nuovo dalle Impostazioni per leggere il foglio.";
         showFlash("Disconnesso");
@@ -261,6 +272,7 @@
             runReadDiagnostics();
             uiRisultati.refresh(null);
             uiSimulazione.refreshFoods(null);
+            uiPasto.refreshFoods(null);
           }
         } catch (err) {
           openSettingsModal();
@@ -286,6 +298,8 @@
         uiRisultati.refresh(null);
       } else if (active === "simulazione") {
         uiSimulazione.refreshFoods(null);
+      } else {
+        uiPasto.refreshFoods(null);
       }
     }
   });

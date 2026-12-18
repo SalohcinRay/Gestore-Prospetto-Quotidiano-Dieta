@@ -552,14 +552,102 @@
 	return foods;
   }
 
+  async function findMonthlyDaySlot(isoDate) {
+    const parts = String(isoDate || "").split("-");
+    if (parts.length !== 3) {
+      throw new Error("Data non valida.");
+    }
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+    const sheetName = MONTHS_SHORT[month] + String(year).slice(-2);
+
+    const meta = await apiGet("?fields=sheets.properties(title)");
+    const allSheets = (meta.sheets || []).map((s) => s.properties.title);
+    if (!allSheets.includes(sheetName)) {
+      return {
+        sheetExists: false,
+        sheetName,
+        dateFound: false
+      };
+    }
+
+    // Legge colonna A del foglio mensile per trovare la riga esatta della data
+    const colARes = await apiGet(
+      "/values/" +
+        encodeURIComponent(sheetName + "!A1:A400") +
+        "?valueRenderOption=FORMATTED_VALUE"
+    );
+    const colARows = colARes.values || [];
+    let dateRow = -1;
+    let dateLabel = "";
+
+    for (let r = 0; r < colARows.length; r++) {
+      const raw = colARows[r] && colARows[r][0] ? String(colARows[r][0]).trim() : "";
+      if (!raw) continue;
+      const parsed = parseItalianDateLabel(raw);
+      if (parsed && parsed.isoDate === isoDate) {
+        dateRow = r + 1;
+        dateLabel = parsed.raw;
+        break;
+      }
+    }
+
+    if (dateRow === -1) {
+      return {
+        sheetExists: true,
+        sheetName,
+        dateFound: false
+      };
+    }
+
+    // Legge le righe r-1 (tipologie) e r (alimenti) sulle colonne B..Z (25 colonne)
+    const blockRange = sheetName + "!B" + (dateRow - 1) + ":Z" + dateRow;
+    const blockRes = await apiGet(
+      "/values/" + encodeURIComponent(blockRange) + "?valueRenderOption=FORMATTED_VALUE"
+    );
+    const blockRows = blockRes.values || [];
+    const typesRow = blockRows[0] || [];
+    const foodsRow = blockRows[1] || [];
+
+    let firstFreeColIdx = -1;
+    let usedCount = 0;
+
+    for (let c = 0; c < 25; c++) {
+      const tVal = typesRow[c] !== undefined ? String(typesRow[c]).trim() : "";
+      const fVal = foodsRow[c] !== undefined ? String(foodsRow[c]).trim() : "";
+      if (tVal === "" && fVal === "") {
+        if (firstFreeColIdx === -1) firstFreeColIdx = c;
+      } else {
+        usedCount++;
+      }
+    }
+
+    const colLetter =
+      firstFreeColIdx !== -1 ? String.fromCharCode(66 + firstFreeColIdx) : null;
+
+    return {
+      sheetExists: true,
+      sheetName,
+      dateFound: true,
+      dateRow,
+      dateLabel,
+      usedCount,
+      isFull: firstFreeColIdx === -1,
+      firstFreeColLetter: colLetter
+    };
+  }
+
   window.GPQD_READER = {
     NUTRIENT_SPECS,
     MEAL_TYPES,
     compareMonthCodes,
+    getTodayIsoLocal,
     getSheetId,
     apiGet,
     inspectSpreadsheet,
     loadRisultatiData,
-    loadNutrientiList
+    loadNutrientiList,
+    findMonthlyDaySlot
   };;
 })();
