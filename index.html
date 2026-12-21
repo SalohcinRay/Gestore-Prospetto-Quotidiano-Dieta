@@ -8,20 +8,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Segnapunti Briscola a 5 & Cavalli">
   <title>Segnapunti Briscola a 5 & Cavalli</title>
-  <link rel="manifest" href="./manifest.json?v=166">
-  <link rel="icon" type="image/png" href="./icon.png?v=166">
-  <link rel="apple-touch-icon" href="./icon.png?v=166">
-  <link rel="stylesheet" href="./style.css?v=167">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <script>
+    // Busting automatico gestito dal bottone "Aggiorna App" (niente più ?v= manuali!)
+    (function () {
+      var bust = localStorage.getItem("segnapunti_asset_bust") || "170";
+      window.__ASSET_BUST__ = bust;
+      document.write('<link rel="stylesheet" href="./style.css?b=' + encodeURIComponent(bust) + '">');
+    })();
+  </script>
 </head>
 <body>
   <div id="app" class="app-window">
-    <!-- Barra blu del titolo della finestra Windows con logo a sinistra -->
     <div id="window-titlebar" class="window-titlebar">
       <img src="./icon.png" alt="" class="window-title-icon">
       <span class="window-title-text">Segnapunti Briscola a 5 & Cavalli</span>
     </div>
 
-    <!-- Menu principale -->
     <header id="top-bar" class="top-bar" role="navigation" aria-label="Menu principale">
       <button type="button" id="nav-giocatori" class="menu-btn">Giocatori</button>
       <button type="button" id="nav-gestione" class="menu-btn">Gestione</button>
@@ -29,14 +34,12 @@
       <button type="button" id="nav-action" class="menu-btn menu-btn-right">Inizia</button>
     </header>
 
-    <!-- Area centrale della PARTITA -->
     <main id="main-area" class="main-area">
       <div id="boot-diagnostic" style="padding:16px;font-size:13px;color:#333;">
         Caricamento applicazione in corso...
       </div>
     </main>
 
-    <!-- Barra dei giochi in basso -->
     <footer id="bottom-bar" class="bottom-bar" role="navigation" aria-label="Barra dei giochi">
       <button type="button" id="tab-briscola" class="game-tab-btn active">
         <div class="game-tab-art" id="art-briscola"></div>
@@ -48,13 +51,9 @@
       </button>
     </footer>
 
-    <!-- Tenda a scorrimento per le schermate di menu -->
     <section id="menu-curtain" class="menu-curtain" aria-hidden="true"></section>
-
-    <!-- Messaggio flash -->
     <div id="flash-msg" class="flash-msg" aria-live="polite"></div>
 
-    <!-- Popup modale -->
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-window">
         <div id="modal-title" class="modal-titlebar">Avviso</div>
@@ -64,12 +63,13 @@
     </div>
   </div>
 
-  <!-- Diagnostica avvio + Paracadute automatico anti-stallo -->
   <script>
     (function () {
       var errors = [];
       window.__hardResetCache = async function () {
         try {
+          var newBust = String(Date.now());
+          localStorage.setItem("segnapunti_asset_bust", newBust);
           if ("serviceWorker" in navigator) {
             var regs = await navigator.serviceWorker.getRegistrations();
             for (var i = 0; i < regs.length; i++) await regs[i].unregister();
@@ -79,7 +79,7 @@
             for (var j = 0; j < keys.length; j++) await caches.delete(keys[j]);
           }
         } catch (e) {}
-        window.location.href = window.location.pathname + "?reset=" + Date.now();
+        window.location.replace(window.location.pathname + "?upd=" + Date.now());
       };
 
       function showBootError(msg) {
@@ -90,7 +90,7 @@
           '<div style="background:#fff;border:2px solid #c40000;padding:12px;margin:8px;font-size:13px;line-height:1.4;color:#111;">' +
           '<strong style="color:#c40000;">Diagnostica avvio:</strong><br>' +
           errors.join("<br>") +
-          '<br><br><button type="button" onclick="window.__hardResetCache()" style="padding:8px 12px;font-weight:700;cursor:pointer;">Sblocca cache e ricarica</button>' +
+          '<br><br><button type="button" onclick="window.__hardResetCache()" style="padding:8px 12px;font-weight:700;cursor:pointer;">Aggiorna App e sblocca</button>' +
           '</div>';
       }
 
@@ -106,17 +106,18 @@
         showBootError("Errore Promise: " + (e && e.reason ? (e.reason.message || e.reason) : "sconosciuto"));
       });
 
-      // Se dopo 4 secondi boot-diagnostic è ancora sullo schermo, mostra il bottone di sblocco
       setTimeout(function () {
         var diag = document.getElementById("boot-diagnostic");
         if (diag) {
-          showBootError("Avvio rallentato dalla cache del browser. Premi il pulsante qui sotto per sbloccare:");
+          showBootError("Avvio rallentato dalla cache. Premi qui sotto:");
         }
       }, 4000);
     })();
   </script>
 
-  <script src="./cards.js?v=166"></script>
-  <script src="./app.js?v=168"></script>
+  <script>
+    document.write('<script src="./cards.js?b=' + encodeURIComponent(window.__ASSET_BUST__) + '"><\/script>');
+    document.write('<script src="./app.js?b=' + encodeURIComponent(window.__ASSET_BUST__) + '"><\/script>');
+  </script>
 </body>
 </html>

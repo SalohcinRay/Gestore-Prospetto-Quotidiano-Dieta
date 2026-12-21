@@ -1,4 +1,4 @@
-const CACHE_NAME = "segnapunti-cache-v1.6.8";
+const CACHE_NAME = "segnapunti-cache-v1.7.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
         CORE_ASSETS.map((url) =>
-          fetch(url, { cache: "reload" }).then((res) => {
+          fetch(url, { cache: "no-store" }).then((res) => {
             if (res && res.ok) return cache.put(url, res);
           })
         )
@@ -26,19 +26,25 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-function fetchWithTimeout(req, ms) {
+function fetchFreshWithTimeout(req, ms) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("timeout")), ms);
-    fetch(req)
+    fetch(req.url, {
+      method: "GET",
+      cache: "no-store",
+      credentials: "same-origin"
+    })
       .then((res) => {
         clearTimeout(timer);
         resolve(res);
@@ -62,7 +68,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Immagini e font: subito dalla cache (ignoreSearch ignora ?v=...)
+  // Immagini e font: istantanei dalla memoria locale
   if (/\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
@@ -79,13 +85,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Codice (HTML, CSS, JS): prova la rete per max 3 secondi, altrimenti usa subito la cache!
+  // Codice (HTML, CSS, JS): prova la rete fresca entro 2.5s, altrimenti usa la copia offline
   event.respondWith(
-    fetchWithTimeout(req, 3000)
+    fetchFreshWithTimeout(req, 2500)
       .then((res) => {
         if (res && res.status === 200 && url.origin === self.location.origin) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          const cleanUrl = url.origin + url.pathname;
+          caches.open(CACHE_NAME).then((c) => {
+            c.put(req, clone.clone());
+            c.put(cleanUrl, clone);
+          });
         }
         return res;
       })

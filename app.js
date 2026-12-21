@@ -7,7 +7,7 @@ const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwlP8ZvTcS-s_Y7
 /* ==========================================================================
  * VERSIONE APP E COSTANTI GLOBALI
  * ========================================================================== */
-const APP_VERSION = "1.6.8";
+const APP_VERSION = "1.7.0";
 const SCHEMA_VERSION = 1;
 const POPUP_DURATION_MS = 1500;
 
@@ -4703,6 +4703,62 @@ function buildGameBackgroundBox(gameKey, sectionLabel) {
   return bgBox;
 }
 
+let isUpdatingApp = false;
+
+async function handleManualAppUpdate() {
+  if (isUpdatingApp) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    showInfoPopup("Nessuna connessione", "Collegati a internet per scaricare l'ultima versione dell'app.");
+    return;
+  }
+
+  isUpdatingApp = true;
+  render();
+
+  try {
+    // 1. Disinstalla tutti i Service Worker registrati
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) {
+        await r.unregister();
+      }
+    }
+
+    // 2. Svuota tutte le CacheStorage dei file statici (NON tocca IndexedDB!)
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      for (const k of keys) {
+        await caches.delete(k);
+      }
+    }
+
+    // 3. Genera un nuovo codice univoco per forzare index.html a caricare JS e CSS nuovi
+    const newBust = String(Date.now());
+    localStorage.setItem("segnapunti_asset_bust", newBust);
+
+    // 4. Riscarica forzatamente dal server i file principali sovrascrivendo la cache HTTP del browser
+    const filesToRefresh = [
+      "./",
+      "./index.html",
+      "./style.css",
+      "./cards.js",
+      "./app.js",
+      "./sw.js",
+      `./style.css?b=${newBust}`,
+      `./cards.js?b=${newBust}`,
+      `./app.js?b=${newBust}`
+    ];
+    await Promise.allSettled(
+      filesToRefresh.map((u) => fetch(u, { cache: "reload" }))
+    );
+  } catch (err) {
+    console.warn("Aggiornamento manuale:", err);
+  }
+
+  // 5. Ricarica la pagina pulita
+  window.location.replace(window.location.pathname + "?upd=" + Date.now());
+}
+
 function renderOpzioniScreen(container) {
   const wrap = document.createElement("div");
   wrap.className = "menu-screen";
@@ -4713,7 +4769,7 @@ function renderOpzioniScreen(container) {
   wrap.appendChild(buildGameBackgroundBox("briscola", "Sfondo tavolo - Briscola a 5"));
   wrap.appendChild(buildGameBackgroundBox("cavalli", "Sfondo tavolo - Cavalli"));
 
-const negFmtBox = document.createElement("div");
+  const negFmtBox = document.createElement("div");
   negFmtBox.className = "w2k-box";
 
   const negFmtTitle = document.createElement("h3");
@@ -4777,15 +4833,24 @@ const negFmtBox = document.createElement("div");
   const syncBtn = document.createElement("button");
   syncBtn.type = "button";
   syncBtn.className = "w2k-btn sync-btn-main";
-  syncBtn.disabled = isSyncing;
+  syncBtn.disabled = isSyncing || isUpdatingApp;
   syncBtn.textContent = isSyncing ? "Sincronizzazione in corso…" : "Sincronizza";
   syncBtn.onclick = handleSyncButtonTap;
+
+  const updateAppBtn = document.createElement("button");
+  updateAppBtn.type = "button";
+  updateAppBtn.className = "w2k-btn";
+  updateAppBtn.style.width = "100%";
+  updateAppBtn.style.fontWeight = "700";
+  updateAppBtn.disabled = isUpdatingApp || isSyncing;
+  updateAppBtn.textContent = isUpdatingApp ? "Aggiornamento in corso…" : "Aggiorna App";
+  updateAppBtn.onclick = handleManualAppUpdate;
 
   const ver = document.createElement("div");
   ver.className = "version-note";
   ver.textContent = `v${APP_VERSION} • Eventi: ${eventLog.length}`;
 
-  bottomBlock.append(syncBtn, ver);
+  bottomBlock.append(syncBtn, updateAppBtn, ver);
   wrap.appendChild(bottomBlock);
 
   container.appendChild(wrap);
@@ -5154,6 +5219,9 @@ async function registerServiceWorker() {
 
 async function initApp() {
   try {
+    if (window.location.search.includes("upd=") && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     bindNavigationEvents();
 
     if (navigator.storage && navigator.storage.persist) {
