@@ -1,62 +1,329 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0a246a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Segnapunti Briscola a 5 & Cavalli">
-  <title>Segnapunti Briscola a 5 & Cavalli</title>
-  <link rel="manifest" href="./manifest.json?v=170">
-  <link rel="icon" type="image/png" href="./icon.png?v=170">
-  <link rel="apple-touch-icon" href="./icon.png?v=170">
-  <link rel="stylesheet" href="./style.css?v=170">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a246a" />
+  <title>Prospetto Quotidiano Dieta</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css?v=13" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="app" class="app-window">
-    <div id="window-titlebar" class="window-titlebar">
-      <img src="./icon.png?v=170" alt="" class="window-title-icon">
-      <span class="window-title-text">Segnapunti Briscola a 5 & Cavalli</span>
-    </div>
-
-    <header id="top-bar" class="top-bar" role="navigation" aria-label="Menu principale">
-      <button type="button" id="nav-giocatori" class="menu-btn">Giocatori</button>
-      <button type="button" id="nav-gestione" class="menu-btn">Gestione</button>
-      <button type="button" id="nav-opzioni" class="menu-btn">Opzioni</button>
-      <button type="button" id="nav-action" class="menu-btn menu-btn-right">Inizia</button>
+    <header class="window-titlebar">
+      <img src="./icons/icon-192.png" alt="" class="window-title-icon" />
+      <span class="window-title-text">Prospetto Quotidiano Dieta</span>
+      <div class="titlebar-actions">
+        <span id="auth-status-badge" class="status-pill offline">Disconnesso</span>
+        <button type="button" id="btn-open-settings" class="w2k-btn titlebar-btn" title="Impostazioni">
+          Impostazioni
+        </button>
+      </div>
     </header>
 
+    <nav class="top-bar" aria-label="Menu principale">
+      <button type="button" class="menu-btn active-screen" data-tab="pasto">Pasto</button>
+      <button type="button" class="menu-btn" data-tab="risultati">Risultati</button>
+      <button type="button" class="menu-btn" data-tab="alimento">Alimento</button>
+      <button type="button" class="menu-btn" data-tab="simulazione">Simula</button>
+    </nav>
+
+    <div id="session-banner" class="session-banner hidden">
+      <span id="session-banner-text">Sessione Google scaduta.</span>
+      <button type="button" id="btn-banner-reconnect" class="w2k-btn banner-btn">Ricollega</button>
+    </div>
+
     <main id="main-area" class="main-area">
-      <div id="boot-diagnostic" style="padding:16px;font-size:13px;color:#333;">
-        Caricamento applicazione in corso...
-      </div>
+  <!-- VISTA PASTO (Tappa 5a) -->
+      <section id="view-pasto" class="tab-view active">
+        <div class="w2k-box pasto-form-box">
+          <div class="sim-top-strip" style="padding:0 0 4px 0;">
+            <span id="pasto-foods-status" class="sim-status-text">Alimenti: non caricati</span>
+            <button type="button" id="btn-pasto-reload" class="w2k-btn sim-tiny-btn">Aggiorna</button>
+          </div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-date-input">Data</label>
+            <input type="date" id="pasto-date-input" class="modal-input" />
+          </div>
+
+          <div class="modal-field-group">
+            <span class="modal-field-label">Tipologia</span>
+            <div id="pasto-types-grid" class="pasto-types-grid"></div>
+          </div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-search-input">Alimento (da Nutrienti)</label>
+            <div class="sim-search-wrap">
+              <input
+                type="text"
+                id="pasto-search-input"
+                class="modal-input"
+                placeholder="Cerca e scegli dall'elenco..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div id="pasto-search-results" class="sim-search-results hidden"></div>
+            </div>
+          </div>
+
+          <div id="pasto-selected-note" class="sim-selected-note hidden"></div>
+
+          <div class="modal-field-group">
+            <label class="modal-field-label" for="pasto-qty-input">Quantita (g o ml, anche con virgola)</label>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="pasto-qty-input"
+              class="modal-input"
+              placeholder="es. 80 oppure 12,5"
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="pasto-preview-box" class="ris-meta-strip hidden"></div>
+
+          <button type="button" id="btn-pasto-submit" class="w2k-btn btn-primary-w2k pasto-submit-btn" disabled>
+            Inserisci Pasto nel Foglio
+          </button>
+
+          <div id="pasto-feedback-box" class="pasto-feedback-box hidden"></div>
+        </div>
+
+        <div id="connection-summary-box" class="w2k-box">
+          <h3 class="section-title">Stato collegamento foglio</h3>
+          <div id="read-diagnostics" class="diag-list">
+            Configura Client ID e ID Foglio in Impostazioni, poi accedi con Google.
+          </div>
+          <div class="row-actions">
+            <button type="button" id="btn-test-read" class="w2k-btn" disabled>Leggi struttura foglio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA RISULTATI (Tappa 3) -->
+      <section id="view-risultati" class="tab-view">
+        <div class="w2k-box ris-toolbar-box">
+          <div class="ris-toolbar-row">
+            <label for="ris-period-select" class="ris-label">Periodo:</label>
+            <select id="ris-period-select" class="w2k-select">
+              <option value="ALL">Generale (dal foglio)</option>
+              <option value="NO_MPC">Sezione no MPC (dal foglio)</option>
+              <option value="MPC">Sezione MPC (dal foglio)</option>
+            </select>
+            <button type="button" id="btn-ris-refresh" class="w2k-btn ris-refresh-btn" title="Ricarica dati">
+              Aggiorna
+            </button>
+          </div>
+
+          <div class="ris-subtabs-row">
+            <button type="button" class="w2k-btn ris-subtab-btn active" data-subview="riepilogo">
+              Riepilogo e Macro
+            </button>
+            <button type="button" class="w2k-btn ris-subtab-btn" data-subview="tipologie">
+              Per Pasto
+            </button>
+            <button type="button" class="w2k-btn ris-subtab-btn" data-subview="giorni">
+              Giornaliero
+            </button>
+          </div>
+        </div>
+
+        <div id="ris-meta-strip" class="ris-meta-strip hidden"></div>
+
+        <div id="ris-content-area" class="ris-content-area">
+          <div class="w2k-box">
+            <p class="info-text">Tocca Aggiorna o accedi con Google per caricare il foglio Risultati.</p>
+          </div>
+        </div>
+      </section>
+
+  <!-- VISTA ALIMENTO (Tappa 5b) -->
+      <section id="view-alimento" class="tab-view">
+        <div class="w2k-box pasto-form-box">
+          <div class="sim-panel-header">
+            <h2 class="section-title" style="margin:0;">Nuovo Alimento (valori per 100 g/ml)</h2>
+            <button type="button" id="btn-alim-reset" class="w2k-btn sim-tiny-btn">Pulisci</button>
+          </div>
+
+          <div class="modal-field-group" style="margin-bottom:4px;">
+            <label class="modal-field-label" for="alim-nome">Nome alimento (colonna A) *</label>
+            <input type="text" id="alim-nome" class="modal-input" placeholder="es. Yogurt greco 0%" autocomplete="off" />
+          </div>
+
+          <div class="alimento-grid-2">
+            <div>
+              <label class="modal-field-label" for="alim-energia">Energia kcal (B) *</label>
+              <input type="text" inputmode="decimal" id="alim-energia" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-qtipica">Q.ta tipica g/ml (J)</label>
+              <input type="text" inputmode="decimal" id="alim-qtipica" class="modal-input" placeholder="es. 150" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-grassi">Grassi g (C)</label>
+              <input type="text" inputmode="decimal" id="alim-grassi" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-saturi">di cui saturi g (D)</label>
+              <input type="text" inputmode="decimal" id="alim-saturi" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-carboidrati">Carboidrati g (E)</label>
+              <input type="text" inputmode="decimal" id="alim-carboidrati" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-zuccheri">di cui zuccheri g (F)</label>
+              <input type="text" inputmode="decimal" id="alim-zuccheri" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-fibre">Fibre g (G)</label>
+              <input type="text" inputmode="decimal" id="alim-fibre" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-proteine">Proteine g (H)</label>
+              <input type="text" inputmode="decimal" id="alim-proteine" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-sale">Sale g (I)</label>
+              <input type="text" inputmode="decimal" id="alim-sale" class="modal-input" placeholder="0" autocomplete="off" />
+            </div>
+            <div>
+              <label class="modal-field-label" for="alim-nota">Nota (K)</label>
+              <input type="text" id="alim-nota" class="modal-input" placeholder="es. 1 vasetto" autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="alim-preview-box" class="ris-meta-strip hidden"></div>
+
+          <button type="button" id="btn-alim-submit" class="w2k-btn btn-primary-w2k pasto-submit-btn" disabled>
+            Aggiungi Alimento in Nutrienti
+          </button>
+
+          <div id="alim-feedback-box" class="pasto-feedback-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- VISTA SIMULAZIONE (Tappa 4 - Compatta) -->
+      <section id="view-simulazione" class="tab-view">
+        <div class="sim-top-strip">
+          <span id="sim-foods-status" class="sim-status-text">Alimenti: non caricati</span>
+          <button type="button" id="btn-sim-reload" class="w2k-btn sim-tiny-btn">Aggiorna</button>
+        </div>
+
+        <!-- ELENCO A -->
+        <div id="sim-panel-a" class="w2k-box sim-panel"></div>
+
+        <!-- PULSANTE CONFRONTA -->
+        <div class="sim-compare-bar">
+          <button type="button" id="btn-sim-compare" class="w2k-btn btn-primary-w2k sim-compare-btn">
+            Confronta
+          </button>
+        </div>
+
+        <!-- ELENCO B (visibile solo quando Confronta è attivo) -->
+        <div id="sim-panel-b" class="w2k-box sim-panel hidden"></div>
+      </section>
     </main>
 
-    <footer id="bottom-bar" class="bottom-bar" role="navigation" aria-label="Barra dei giochi">
-      <button type="button" id="tab-briscola" class="game-tab-btn active">
-        <div class="game-tab-art" id="art-briscola"></div>
-        <span class="game-tab-label">Briscola a 5</span>
-      </button>
-      <button type="button" id="tab-cavalli" class="game-tab-btn">
-        <div class="game-tab-art" id="art-cavalli"></div>
-        <span class="game-tab-label">Cavalli</span>
-      </button>
+    <footer class="status-bar">
+      <span id="status-bar-sheet" class="status-cell">Foglio: non collegato</span>
+      <span id="status-bar-mode" class="status-cell-right">ATTIVO</span>
     </footer>
+  </div>
 
-    <section id="menu-curtain" class="menu-curtain" aria-hidden="true"></section>
-    <div id="flash-msg" class="flash-msg" aria-live="polite"></div>
+  <div id="flash-msg" class="flash-msg" role="status" aria-live="polite"></div>
 
-    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
-      <div class="modal-window">
-        <div id="modal-title" class="modal-titlebar">Avviso</div>
-        <div id="modal-body" class="modal-body"></div>
-        <div id="modal-actions" class="modal-actions"></div>
+  <!-- MODALE DETTAGLIO GIORNO -->
+  <div id="day-detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="day-detail-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="day-detail-title">Dettaglio Giorno</span>
+      </div>
+      <div id="day-detail-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-day-detail-close" class="w2k-btn">Chiudi</button>
       </div>
     </div>
   </div>
 
-  <script src="./cards.js?v=170"></script>
-  <script src="./app.js?v=170"></script>
+  <!-- MODALE CONFERMA SCRITTURA -->
+  <div id="confirm-write-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-write-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="confirm-write-title">Conferma Scrittura sul Foglio</span>
+      </div>
+      <div id="confirm-write-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-write-cancel" class="w2k-btn">Annulla</button>
+        <button type="button" id="btn-confirm-write-ok" class="w2k-btn btn-primary-w2k">Conferma e Scrivi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE IMPOSTAZIONI E ACCOUNT -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="settings-title">Impostazioni e Account Google</span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field-group">
+          <label class="modal-field-label" for="input-client-id">Google OAuth Client ID</label>
+          <input
+            type="text"
+            id="input-client-id"
+            class="modal-input"
+            placeholder="es. 123456789-abc.apps.googleusercontent.com"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="modal-field-group">
+          <label class="modal-field-label" for="input-sheet-id">ID o URL Foglio Google (usa la COPIA)</label>
+          <input
+            type="text"
+            id="input-sheet-id"
+            class="modal-input"
+            placeholder="Incolla URL o ID del foglio Google Sheets"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <span class="field-hint">Puoi incollare l'intero indirizzo del foglio: l'ID viene estratto in automatico.</span>
+        </div>
+
+        <div class="w2k-box account-box">
+          <div class="account-status-row">
+            <span>Stato account:</span>
+            <strong id="modal-auth-state">Non connesso</strong>
+          </div>
+          <div class="account-buttons-row">
+            <button type="button" id="btn-google-login" class="w2k-btn btn-primary-w2k">Accedi con Google</button>
+            <button type="button" id="btn-google-logout" class="w2k-btn" disabled>Esci</button>
+          </div>
+        </div>
+
+        <div id="settings-error" class="modal-error"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-settings-save" class="w2k-btn">Salva</button>
+        <button type="button" id="btn-settings-close" class="w2k-btn">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js?v=13"></script>
+  <script src="./js/auth.js?v=13"></script>
+  <script src="./js/sheets-reader.js?v=13"></script>
+  <script src="./js/sheets-guard.js?v=13"></script>
+  <script src="./js/ui-pasto.js?v=13"></script>
+  <script src="./js/ui-risultati.js?v=13"></script>
+  <script src="./js/ui-simulazione.js?v=13"></script>
+  <script src="./js/ui-alimento.js?v=13"></script>
+  <script src="./js/app.js?v=13"></script>
 </body>
 </html>
