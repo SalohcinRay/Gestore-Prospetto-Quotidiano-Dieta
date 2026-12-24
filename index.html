@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=13" />
+  <link rel="stylesheet" href="./css/style.css?v=14" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
     <nav class="top-bar" aria-label="Menu principale">
       <button type="button" class="menu-btn active-screen" data-tab="pasto">Pasto</button>
       <button type="button" class="menu-btn" data-tab="risultati">Risultati</button>
-      <button type="button" class="menu-btn" data-tab="alimento">Alimento</button>
+      <button type="button" class="menu-btn" data-tab="alimento">Nutrienti</button>
       <button type="button" class="menu-btn" data-tab="simulazione">Simula</button>
     </nav>
 
@@ -141,66 +141,88 @@
         </div>
       </section>
 
-  <!-- VISTA ALIMENTO (Tappa 5b) -->
+    <!-- VISTA NUTRIENTI (Tappa 5b rivista) -->
       <section id="view-alimento" class="tab-view">
         <div class="w2k-box pasto-form-box">
-          <div class="sim-panel-header">
-            <h2 class="section-title" style="margin:0;">Nuovo Alimento (valori per 100 g/ml)</h2>
+          <div class="alim-top-bar">
+            <span id="alim-mode-indicator" class="alim-mode-badge">Nuovo inserimento</span>
             <button type="button" id="btn-alim-reset" class="w2k-btn sim-tiny-btn">Pulisci</button>
           </div>
 
-          <div class="modal-field-group" style="margin-bottom:4px;">
-            <label class="modal-field-label" for="alim-nome">Nome alimento (colonna A) *</label>
-            <input type="text" id="alim-nome" class="modal-input" placeholder="es. Yogurt greco 0%" autocomplete="off" />
-          </div>
-
-          <div class="alimento-grid-2">
-            <div>
-              <label class="modal-field-label" for="alim-energia">Energia kcal (B) *</label>
-              <input type="text" inputmode="decimal" id="alim-energia" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-qtipica">Q.ta tipica g/ml (J)</label>
-              <input type="text" inputmode="decimal" id="alim-qtipica" class="modal-input" placeholder="es. 150" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-grassi">Grassi g (C)</label>
-              <input type="text" inputmode="decimal" id="alim-grassi" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-saturi">di cui saturi g (D)</label>
-              <input type="text" inputmode="decimal" id="alim-saturi" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-carboidrati">Carboidrati g (E)</label>
-              <input type="text" inputmode="decimal" id="alim-carboidrati" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-zuccheri">di cui zuccheri g (F)</label>
-              <input type="text" inputmode="decimal" id="alim-zuccheri" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-fibre">Fibre g (G)</label>
-              <input type="text" inputmode="decimal" id="alim-fibre" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-proteine">Proteine g (H)</label>
-              <input type="text" inputmode="decimal" id="alim-proteine" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-sale">Sale g (I)</label>
-              <input type="text" inputmode="decimal" id="alim-sale" class="modal-input" placeholder="0" autocomplete="off" />
-            </div>
-            <div>
-              <label class="modal-field-label" for="alim-nota">Nota (K)</label>
-              <input type="text" id="alim-nota" class="modal-input" placeholder="es. 1 vasetto" autocomplete="off" />
+          <div class="modal-field-group" style="margin-bottom:2px;">
+            <label class="modal-field-label" for="alim-nome">Descrizione</label>
+            <div class="alim-desc-row">
+              <div class="sim-search-wrap">
+                <input
+                  type="text"
+                  id="alim-nome"
+                  class="modal-input alim-desc-input"
+                  placeholder="Nome alimento..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <div id="alim-search-results" class="sim-search-results hidden"></div>
+              </div>
+              <button type="button" id="btn-alim-search" class="w2k-btn alim-search-btn">
+                <span>Cerca</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </button>
             </div>
           </div>
 
-          <div id="alim-preview-box" class="ris-meta-strip hidden"></div>
+          <!-- GRIGLIA VALORI + PERCENTUALI AFFIANCATE -->
+          <div class="alim-table-grid">
+            <div class="alim-col-hdr">Nutriente (per 100 g)</div>
+            <div class="alim-col-hdr alim-col-hdr-right">Valore</div>
+            <div class="alim-col-hdr alim-col-hdr-pct">%</div>
+
+            <label class="alim-row-lbl" for="alim-energia">Energia (kcal)</label>
+            <input type="text" inputmode="decimal" id="alim-energia" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div class="alim-pct-cell alim-pct-empty">-</div>
+
+            <label class="alim-row-lbl" for="alim-grassi">Grassi (g)</label>
+            <input type="text" inputmode="decimal" id="alim-grassi" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div id="alim-pct-grassi" class="alim-pct-cell">-</div>
+
+            <label class="alim-row-lbl alim-sub-lbl" for="alim-saturi">di cui saturi (g)</label>
+            <input type="text" inputmode="decimal" id="alim-saturi" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div id="alim-pct-saturi" class="alim-pct-cell">-</div>
+
+            <label class="alim-row-lbl" for="alim-carboidrati">Carboidrati (g)</label>
+            <input type="text" inputmode="decimal" id="alim-carboidrati" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div id="alim-pct-carboidrati" class="alim-pct-cell">-</div>
+
+            <label class="alim-row-lbl alim-sub-lbl" for="alim-zuccheri">di cui zuccheri (g)</label>
+            <input type="text" inputmode="decimal" id="alim-zuccheri" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div id="alim-pct-zuccheri" class="alim-pct-cell">-</div>
+
+            <label class="alim-row-lbl" for="alim-fibre">Fibre (g)</label>
+            <input type="text" inputmode="decimal" id="alim-fibre" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div class="alim-pct-cell alim-pct-empty">-</div>
+
+            <label class="alim-row-lbl" for="alim-proteine">Proteine (g)</label>
+            <input type="text" inputmode="decimal" id="alim-proteine" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div id="alim-pct-proteine" class="alim-pct-cell">-</div>
+
+            <label class="alim-row-lbl" for="alim-sale">Sale (g)</label>
+            <input type="text" inputmode="decimal" id="alim-sale" class="modal-input alim-val-input" placeholder="0" autocomplete="off" />
+            <div class="alim-pct-cell alim-pct-empty">-</div>
+
+            <label class="alim-row-lbl" for="alim-qtipica">Quantita tipica (g)</label>
+            <input type="text" inputmode="decimal" id="alim-qtipica" class="modal-input alim-val-input" placeholder="es. 100" autocomplete="off" />
+            <div id="alim-pct-sum" class="alim-pct-sum" title="Somma % Grassi + Carboidrati + Proteine">-</div>
+          </div>
+
+          <div class="modal-field-group" style="margin-bottom:2px;">
+            <label class="modal-field-label" for="alim-nota">Note</label>
+            <input type="text" id="alim-nota" class="modal-input" placeholder="es. 1 porzione, 1 vasetto..." autocomplete="off" />
+          </div>
 
           <button type="button" id="btn-alim-submit" class="w2k-btn btn-primary-w2k pasto-submit-btn" disabled>
-            Aggiungi Alimento in Nutrienti
+            Aggiungi
           </button>
 
           <div id="alim-feedback-box" class="pasto-feedback-box hidden"></div>
@@ -316,14 +338,14 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=13"></script>
-  <script src="./js/auth.js?v=13"></script>
-  <script src="./js/sheets-reader.js?v=13"></script>
-  <script src="./js/sheets-guard.js?v=13"></script>
-  <script src="./js/ui-pasto.js?v=13"></script>
-  <script src="./js/ui-risultati.js?v=13"></script>
-  <script src="./js/ui-simulazione.js?v=13"></script>
-  <script src="./js/ui-alimento.js?v=13"></script>
-  <script src="./js/app.js?v=13"></script>
+  <script src="./js/config.js?v=14"></script>
+  <script src="./js/auth.js?v=14"></script>
+  <script src="./js/sheets-reader.js?v=14"></script>
+  <script src="./js/sheets-guard.js?v=14"></script>
+  <script src="./js/ui-pasto.js?v=14"></script>
+  <script src="./js/ui-risultati.js?v=14"></script>
+  <script src="./js/ui-simulazione.js?v=14"></script>
+  <script src="./js/ui-alimento.js?v=14"></script>
+  <script src="./js/app.js?v=14"></script>
 </body>
 </html>

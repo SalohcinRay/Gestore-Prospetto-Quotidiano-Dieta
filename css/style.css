@@ -1147,14 +1147,145 @@ input, textarea, select {
   border: 1.5px solid #c40000;
 }
 
-.alimento-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 8px;
+/* ==========================================================================
+ * SCHEDA NUTRIENTI (TAPPA 5B RIVISTA)
+ * ========================================================================== */
+.alim-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.alimento-grid-2 .modal-input {
-  margin-top: 2px;
-  padding: 6px 7px;
-  font-size: 13.5px;
+.alim-mode-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--w2k-muted);
+}
+
+.alim-mode-badge.editing {
+  color: var(--w2k-red);
+}
+
+.alim-desc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alim-desc-input {
+  margin-top: 0 !important;
+  padding: 6px 8px !important;
+  font-size: 13.5px !important;
+}
+
+.alim-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alim-table-grid {
+  display: grid;
+  grid-template-columns: 1fr 86px 76px;
+  gap: 4px 6px;
+  align-items: center;
+  background-color: #f4f3ef;
+  border-top: 1px solid var(--w2k-shadow);
+  border-left: 1px solid var(--w2k-shadow);
+  border-right: 1px solid var(--w2k-light);
+  border-bottom: 1px solid var(--w2k-light);
+  padding: 6px;
+}
+
+.alim-col-hdr {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0a246a;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #c5c2ba;
+}
+
+.alim-col-hdr-right {
+  text-align: right;
+}
+
+.alim-col-hdr-pct {
+  text-align: center;
+}
+
+.alim-row-lbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.alim-sub-lbl {
+  font-weight: 600;
+  color: #333333;
+  padding-left: 8px;
+}
+
+.alim-val-input {
+  margin-top: 0 !important;
+  padding: 4px 6px !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  text-align: right;
+}
+
+.alim-pct-cell {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fffde0;
+  border-top: 1px solid var(--w2k-shadow);
+  border-left: 1px solid var(--w2k-shadow);
+  border-right: 1px solid var(--w2k-light);
+  border-bottom: 1px solid var(--w2k-light);
+  font-size: 12px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.alim-pct-empty {
+  color: #999999;
+}
+
+.alim-pct-sum {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fffde0;
+  border: 1.5px solid var(--w2k-dark);
+  font-size: 12px;
+  font-weight: 800;
+  color: #111111;
+}
+
+.alim-pct-sum.sum-low {
+  background-color: #d6ecff;
+  color: #0a246a;
+}
+
+.alim-pct-sum.sum-ok {
+  background-color: #d8f5d8;
+  color: #145a14;
+}
+
+.alim-pct-sum.sum-high {
+  background-color: #ffd6d6;
+  color: #a80000;
+}
+
+.btn-update-w2k {
+  color: var(--w2k-red) !important;
+  font-weight: 800 !important;
 }

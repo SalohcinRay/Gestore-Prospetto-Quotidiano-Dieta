@@ -297,6 +297,74 @@
     return authorizedPutValues("Nutrienti", a1Range, [rowValues]);
   }
 
+  // (b-bis) Aggiornamento diretto di una riga memorizzata su Nutrienti!A{r}:K{r}
+  // NON cerca per descrizione: usa rigorosamente targetRow memorizzato al Cerca
+  async function updateNutrientRow(params) {
+    const targetRow = Number(params.targetRow);
+    const nome = String(params.nome || "").trim();
+
+    if (!Number.isInteger(targetRow) || targetRow < 3 || targetRow > 300) {
+      throw new Error("Riga non valida su Nutrienti (ammesso 3-300): " + targetRow);
+    }
+    if (!nome) {
+      throw new Error("Descrizione alimento mancante.");
+    }
+
+    const energia = parseDecimalNumber(params.energia);
+    const grassi = parseDecimalNumber(params.grassi);
+    const saturi = parseDecimalNumber(params.saturi);
+    const carboidrati = parseDecimalNumber(params.carboidrati);
+    const zuccheri = parseDecimalNumber(params.zuccheri);
+    const fibre = parseDecimalNumber(params.fibre);
+    const proteine = parseDecimalNumber(params.proteine);
+    const sale = parseDecimalNumber(params.sale);
+
+    const nums = [energia, grassi, saturi, carboidrati, zuccheri, fibre, proteine, sale];
+    if (nums.some((n) => !Number.isFinite(n) || n < 0)) {
+      throw new Error("Uno o piu valori nutrizionali non sono numeri validi (>= 0).");
+    }
+
+    let quantitaTipica = "";
+    if (String(params.quantitaTipica || "").trim() !== "") {
+      const q = parseDecimalNumber(params.quantitaTipica);
+      if (!Number.isFinite(q) || q < 0) {
+        throw new Error("Quantita tipica non valida.");
+      }
+      quantitaTipica = q;
+    }
+
+    const nota = String(params.nota || "").trim();
+
+    // Rilettura obbligatoria della riga target prima di scrivere
+    const a1Range = "A" + targetRow + ":K" + targetRow;
+    const checkRes = await apiGet(
+      "/values/" + encodeURIComponent("Nutrienti!" + a1Range) + "?valueRenderOption=FORMATTED_VALUE"
+    );
+    const checkRow = (checkRes.values && checkRes.values[0]) || [];
+    const currentName = checkRow[0] !== undefined ? String(checkRow[0]).trim() : "";
+    if (!currentName) {
+      throw new Error(
+        "La riga " + targetRow + " risulta vuota sul foglio: aggiornamento annullato per sicurezza."
+      );
+    }
+
+    const rowValues = [
+      nome,
+      energia,
+      grassi,
+      saturi,
+      carboidrati,
+      zuccheri,
+      fibre,
+      proteine,
+      sale,
+      quantitaTipica,
+      nota
+    ];
+
+    return authorizedPutValues("Nutrienti", a1Range, [rowValues]);
+  }
+
   window.GPQD_GUARD = {
     ALLOWED_MEAL_TYPES,
     ALLOWED_BG_VALUES,
@@ -305,6 +373,7 @@
     isWriting: () => writeInProgress,
     writeMeal,
     prepareNutrientWrite,
-    writeNutrient
+    writeNutrient,
+    updateNutrientRow
   };
 })();
