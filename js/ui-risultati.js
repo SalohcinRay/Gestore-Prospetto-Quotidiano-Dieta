@@ -30,44 +30,73 @@
     return el;
   }
 
+  let periodOptions = [
+    { value: "ALL", label: "Generale (dal foglio)" },
+    { value: "NO_MPC", label: "Sezione no MPC (dal foglio)" },
+    { value: "MPC", label: "Sezione MPC (dal foglio)" }
+  ];
+
+  function closePeriodMenu() {
+    const menu = document.getElementById("ris-period-menu");
+    const trigger = document.getElementById("ris-period-trigger");
+    if (menu) menu.classList.add("hidden");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  }
+
+  function renderPeriodCombo() {
+    const labelEl = document.getElementById("ris-period-label");
+    const menu = document.getElementById("ris-period-menu");
+    if (!menu) return;
+
+    const currentOpt = periodOptions.find((o) => !o.sep && o.value === currentPeriod);
+    if (labelEl) {
+      labelEl.textContent = currentOpt ? currentOpt.label : "Generale (dal foglio)";
+    }
+
+    menu.textContent = "";
+    for (let i = 0; i < periodOptions.length; i++) {
+      const opt = periodOptions[i];
+      if (opt.sep) {
+        menu.appendChild(createEl("div", "w2k-combo-sep", opt.label));
+        continue;
+      }
+      const btn = createEl(
+        "button",
+        "w2k-combo-opt" + (opt.value === currentPeriod ? " selected" : ""),
+        opt.label
+      );
+      btn.type = "button";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", opt.value === currentPeriod ? "true" : "false");
+      btn.addEventListener("click", () => {
+        currentPeriod = opt.value;
+        closePeriodMenu();
+        renderPeriodCombo();
+        render();
+      });
+      menu.appendChild(btn);
+    }
+  }
+
   function populatePeriodSelect(data) {
-    const select = document.getElementById("ris-period-select");
-    if (!select) return;
-
-    const prevValue = select.value || currentPeriod;
-    select.textContent = "";
-
-    const baseOptions = [
+    const nextOptions = [
       { value: "ALL", label: "Generale (dal foglio)" },
       { value: "NO_MPC", label: "Sezione no MPC (dal foglio)" },
       { value: "MPC", label: "Sezione MPC (dal foglio)" }
     ];
 
-    for (let i = 0; i < baseOptions.length; i++) {
-      const opt = document.createElement("option");
-      opt.value = baseOptions[i].value;
-      opt.textContent = baseOptions[i].label;
-      select.appendChild(opt);
-    }
-
-    if (data.availableMonths && data.availableMonths.length > 0) {
-      const sep = document.createElement("option");
-      sep.disabled = true;
-      sep.textContent = "--- Riepilogo Mensile ---";
-      select.appendChild(sep);
-
+    if (data && data.availableMonths && data.availableMonths.length > 0) {
+      nextOptions.push({ sep: true, label: "Riepilogo Mensile" });
       for (let m = 0; m < data.availableMonths.length; m++) {
         const code = data.availableMonths[m];
-        const opt = document.createElement("option");
-        opt.value = "MONTH:" + code;
-        opt.textContent = "Mese: " + code;
-        select.appendChild(opt);
+        nextOptions.push({ value: "MONTH:" + code, label: "Mese: " + code });
       }
     }
 
-    const exists = Array.from(select.options).some((o) => o.value === prevValue && !o.disabled);
-    select.value = exists ? prevValue : "ALL";
-    currentPeriod = select.value;
+    periodOptions = nextOptions;
+    const exists = periodOptions.some((o) => !o.sep && o.value === currentPeriod);
+    if (!exists) currentPeriod = "ALL";
+    renderPeriodCombo();
   }
 
   function getActiveSummary(data) {
@@ -443,17 +472,28 @@
     }
   }
 
-  function init(options = {}) {
-    const periodSelect = document.getElementById("ris-period-select");
+function init(options = {}) {
+    const triggerBtn = document.getElementById("ris-period-trigger");
+    const comboWrap = document.getElementById("ris-period-combo");
     const refreshBtn = document.getElementById("btn-ris-refresh");
     const closeDetailBtn = document.getElementById("btn-day-detail-close");
 
-    if (periodSelect) {
-      periodSelect.addEventListener("change", () => {
-        currentPeriod = periodSelect.value;
-        render();
+    if (triggerBtn) {
+      triggerBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById("ris-period-menu");
+        if (!menu) return;
+        const willOpen = menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !willOpen);
+        triggerBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
       });
     }
+
+    document.addEventListener("click", (e) => {
+      if (comboWrap && !comboWrap.contains(e.target)) {
+        closePeriodMenu();
+      }
+    });
 
     if (refreshBtn) {
       refreshBtn.addEventListener("click", () => {
@@ -476,6 +516,8 @@
         document.getElementById("day-detail-modal").classList.add("hidden");
       });
     }
+
+    renderPeriodCombo();
   }
 
   function clearCache() {

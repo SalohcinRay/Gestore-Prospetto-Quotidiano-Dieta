@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=14" />
+  <link rel="stylesheet" href="./css/style.css?v=15" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -25,9 +25,9 @@
     </header>
 
     <nav class="top-bar" aria-label="Menu principale">
-      <button type="button" class="menu-btn active-screen" data-tab="pasto">Pasto</button>
+      <button type="button" class="menu-btn active-screen" data-tab="alimento">Nutrienti</button>
+      <button type="button" class="menu-btn" data-tab="pasto">Inserisci</button>
       <button type="button" class="menu-btn" data-tab="risultati">Risultati</button>
-      <button type="button" class="menu-btn" data-tab="alimento">Nutrienti</button>
       <button type="button" class="menu-btn" data-tab="simulazione">Simula</button>
     </nav>
 
@@ -38,7 +38,7 @@
 
     <main id="main-area" class="main-area">
   <!-- VISTA PASTO (Tappa 5a) -->
-      <section id="view-pasto" class="tab-view active">
+      <section id="view-pasto" class="tab-view">
         <div class="w2k-box pasto-form-box">
           <div class="sim-top-strip" style="padding:0 0 4px 0;">
             <span id="pasto-foods-status" class="sim-status-text">Alimenti: non caricati</span>
@@ -93,27 +93,20 @@
           <div id="pasto-feedback-box" class="pasto-feedback-box hidden"></div>
         </div>
 
-        <div id="connection-summary-box" class="w2k-box">
-          <h3 class="section-title">Stato collegamento foglio</h3>
-          <div id="read-diagnostics" class="diag-list">
-            Configura Client ID e ID Foglio in Impostazioni, poi accedi con Google.
-          </div>
-          <div class="row-actions">
-            <button type="button" id="btn-test-read" class="w2k-btn" disabled>Leggi struttura foglio</button>
-          </div>
-        </div>
       </section>
 
       <!-- VISTA RISULTATI (Tappa 3) -->
       <section id="view-risultati" class="tab-view">
         <div class="w2k-box ris-toolbar-box">
-          <div class="ris-toolbar-row">
-            <label for="ris-period-select" class="ris-label">Periodo:</label>
-            <select id="ris-period-select" class="w2k-select">
-              <option value="ALL">Generale (dal foglio)</option>
-              <option value="NO_MPC">Sezione no MPC (dal foglio)</option>
-              <option value="MPC">Sezione MPC (dal foglio)</option>
-            </select>
+		  <div class="ris-toolbar-row">
+            <span class="ris-label">Periodo:</span>
+            <div id="ris-period-combo" class="w2k-combo">
+              <button type="button" id="ris-period-trigger" class="w2k-combo-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="ris-period-label" class="w2k-combo-text">Generale (dal foglio)</span>
+                <span class="w2k-combo-arrow" aria-hidden="true">?</span>
+              </button>
+              <div id="ris-period-menu" class="w2k-combo-menu hidden" role="listbox"></div>
+            </div>
             <button type="button" id="btn-ris-refresh" class="w2k-btn ris-refresh-btn" title="Ricarica dati">
               Aggiorna
             </button>
@@ -142,7 +135,7 @@
       </section>
 
     <!-- VISTA NUTRIENTI (Tappa 5b rivista) -->
-      <section id="view-alimento" class="tab-view">
+      <section id="view-alimento" class="tab-view active">
         <div class="w2k-box pasto-form-box">
           <div class="alim-top-bar">
             <span id="alim-mode-indicator" class="alim-mode-badge">Nuovo inserimento</span>
@@ -226,6 +219,16 @@
           </button>
 
           <div id="alim-feedback-box" class="pasto-feedback-box hidden"></div>
+        </div>
+
+        <div id="connection-summary-box" class="w2k-box">
+          <h3 class="section-title">Stato collegamento foglio</h3>
+          <div id="read-diagnostics" class="diag-list">
+            Configura Client ID e ID Foglio in Impostazioni, poi accedi con Google.
+          </div>
+          <div class="row-actions">
+            <button type="button" id="btn-test-read" class="w2k-btn" disabled>Leggi struttura foglio</button>
+          </div>
         </div>
       </section>
 
@@ -338,14 +341,14 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=14"></script>
-  <script src="./js/auth.js?v=14"></script>
-  <script src="./js/sheets-reader.js?v=14"></script>
-  <script src="./js/sheets-guard.js?v=14"></script>
-  <script src="./js/ui-pasto.js?v=14"></script>
-  <script src="./js/ui-risultati.js?v=14"></script>
-  <script src="./js/ui-simulazione.js?v=14"></script>
-  <script src="./js/ui-alimento.js?v=14"></script>
-  <script src="./js/app.js?v=14"></script>
+  <script src="./js/config.js?v=15"></script>
+  <script src="./js/auth.js?v=15"></script>
+  <script src="./js/sheets-reader.js?v=15"></script>
+  <script src="./js/sheets-guard.js?v=15"></script>
+  <script src="./js/ui-pasto.js?v=15"></script>
+  <script src="./js/ui-risultati.js?v=15"></script>
+  <script src="./js/ui-simulazione.js?v=15"></script>
+  <script src="./js/ui-alimento.js?v=15"></script>
+  <script src="./js/app.js?v=15"></script>
 </body>
 </html>

@@ -1289,3 +1289,121 @@ input, textarea, select {
   color: var(--w2k-red) !important;
   font-weight: 800 !important;
 }
+
+/* ==========================================================================
+ * COMBOBOX PERSONALIZZATA STILE WINDOWS 2000 (NO MENU NATIVO ANDROID)
+ * ========================================================================== */
+.w2k-combo {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.w2k-combo-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0;
+  background-color: #ffffff;
+  color: #111111;
+  border-top: 1.5px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-light);
+  border-bottom: 1.5px solid var(--w2k-light);
+  box-shadow: inset 1px 1px 0 var(--w2k-shadow);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 28px;
+}
+
+.w2k-combo-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 6px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.w2k-combo-arrow {
+  width: 22px;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #111111;
+  background-color: var(--w2k-bg);
+  border-top: 1.5px solid var(--w2k-light);
+  border-left: 1.5px solid var(--w2k-light);
+  border-right: 1.5px solid var(--w2k-dark);
+  border-bottom: 1.5px solid var(--w2k-dark);
+  box-shadow: inset -1px -1px 0 var(--w2k-shadow);
+  flex-shrink: 0;
+}
+
+.w2k-combo-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  max-height: 240px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-top: 1px solid var(--w2k-dark);
+  border-left: 1.5px solid var(--w2k-dark);
+  border-right: 1.5px solid var(--w2k-dark);
+  border-bottom: 1.5px solid var(--w2k-dark);
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.w2k-combo-menu.hidden {
+  display: none !important;
+}
+
+.w2k-combo-opt {
+  width: 100%;
+  display: block;
+  text-align: left;
+  background-color: #ffffff;
+  color: #111111;
+  border: 0;
+  border-bottom: 1px solid #ececec;
+  padding: 7px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.w2k-combo-opt:last-child {
+  border-bottom: 0;
+}
+
+.w2k-combo-opt.selected {
+  background-color: #0a246a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.w2k-combo-opt:active:not(.selected) {
+  background-color: var(--w2k-selection);
+}
+
+.w2k-combo-sep {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #444444;
+  background-color: var(--w2k-surface);
+  border-top: 1px solid var(--w2k-shadow);
+  border-bottom: 1px solid var(--w2k-shadow);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
