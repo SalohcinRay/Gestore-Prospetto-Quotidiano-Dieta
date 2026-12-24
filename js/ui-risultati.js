@@ -3,6 +3,9 @@
 
   const { NUTRIENT_SPECS, MEAL_TYPES, loadRisultatiData } = window.GPQD_READER;
 
+  const guard = window.GPQD_GUARD;
+  let showFlashFn = null;
+
   let cachedData = null;
   let currentPeriod = "ALL";
   let currentSubview = "riepilogo";
@@ -276,6 +279,48 @@
     container.appendChild(boxMed);
   }
 
+  function openBgConfirmModal(summaryLines, onConfirm) {
+    const modal = document.getElementById("confirm-write-modal");
+    const body = document.getElementById("confirm-write-body");
+    const btnOk = document.getElementById("btn-confirm-write-ok");
+    const btnCancel = document.getElementById("btn-confirm-write-cancel");
+    if (!modal || !body || !btnOk || !btnCancel) return;
+
+    body.textContent = "";
+    for (let i = 0; i < summaryLines.length; i++) {
+      const row = createEl("div", "diag-row");
+      const strong = createEl("strong", null, summaryLines[i].label + " ");
+      row.appendChild(strong);
+      row.appendChild(document.createTextNode(summaryLines[i].value));
+      body.appendChild(row);
+    }
+
+    const newOk = btnOk.cloneNode(true);
+    const newCancel = btnCancel.cloneNode(true);
+    btnOk.parentNode.replaceChild(newOk, btnOk);
+    btnCancel.parentNode.replaceChild(newCancel, btnCancel);
+
+    newCancel.addEventListener("click", () => {
+      modal.classList.add("hidden");
+    });
+
+    newOk.addEventListener("click", async () => {
+      newOk.disabled = true;
+      newCancel.disabled = true;
+      newOk.textContent = "Salvataggio...";
+      try {
+        await onConfirm();
+        modal.classList.add("hidden");
+      } finally {
+        newOk.disabled = false;
+        newCancel.disabled = false;
+        newOk.textContent = "Conferma e Scrivi";
+      }
+    });
+
+    modal.classList.remove("hidden");
+  }
+
   function openDayDetailModal(dayObj) {
     const modal = document.getElementById("day-detail-modal");
     const title = document.getElementById("day-detail-title");
@@ -285,16 +330,86 @@
     title.textContent = dayObj.dateInfo.raw;
     body.textContent = "";
 
+    // Barra modifica Attivita Fisica (BG: Sì / No)
+    const bgBar = createEl("div", "bg-edit-bar");
+    bgBar.appendChild(createEl("span", "bg-edit-label", "Attivita Fisica (BG):"));
+
+    const btnsWrap = createEl("div", "bg-edit-btns");
+    const feedbackBox = createEl("div", "pasto-feedback-box hidden");
+
+    const bgOptions = ["Sì", "No"];
+    for (let i = 0; i < bgOptions.length; i++) {
+      const optVal = bgOptions[i];
+      const isCurrent = dayObj.attivitaFisica === optVal;
+      const activeClass = isCurrent ? (optVal === "Sì" ? " active-si" : " active-no") : "";
+      const btn = createEl("button", "w2k-btn bg-edit-btn" + activeClass, optVal);
+      btn.type = "button";
+
+      btn.addEventListener("click", () => {
+        if (guard.isWriting()) return;
+        if (dayObj.attivitaFisica === optVal) {
+          if (showFlashFn) showFlashFn("Valore gia impostato su " + optVal);
+          return;
+        }
+
+        const targetCell = "Risultati!BG" + dayObj.sheetRow;
+        const lines = [
+          { label: "Foglio:", value: "Risultati" },
+          { label: "Giorno:", value: dayObj.dateInfo.raw },
+          { label: "Cella:", value: targetCell },
+          {
+            label: "Attivita Fisica:",
+            value: (dayObj.attivitaFisica || "(vuoto)") + " -> " + optVal
+          }
+        ];
+
+        openBgConfirmModal(lines, async () => {
+          try {
+            await guard.writeAttivitaFisica({
+              sheetRow: dayObj.sheetRow,
+              value: optVal,
+              expectedDateRaw: dayObj.dateInfo.raw
+            });
+
+            dayObj.attivitaFisica = optVal;
+            if (showFlashFn) showFlashFn("BG aggiornato: " + optVal);
+
+            // Ricarica Risultati per aggiornare BI e riepiloghi ricalcolati dal foglio
+            await refresh(null);
+
+            const updatedDay =
+              cachedData && cachedData.dayRows
+                ? cachedData.dayRows.find((d) => d.sheetRow === dayObj.sheetRow)
+                : null;
+            openDayDetailModal(updatedDay || dayObj);
+
+            const newFeedback = body.querySelector(".pasto-feedback-box");
+            if (newFeedback) {
+              newFeedback.textContent =
+                "Salvato " + targetCell + " = " + optVal + " con successo.";
+              newFeedback.className = "pasto-feedback-box success";
+            }
+          } catch (err) {
+            feedbackBox.textContent = "Salvataggio fallito: " + err.message;
+            feedbackBox.className = "pasto-feedback-box error";
+          }
+        });
+      });
+
+      btnsWrap.appendChild(btn);
+    }
+
+    bgBar.appendChild(btnsWrap);
+    body.appendChild(bgBar);
+
     const infoLine = createEl("div", "ris-meta-strip");
     infoLine.style.marginBottom = "8px";
-    const bgLabel = dayObj.attivitaFisica || "non impostato";
     infoLine.textContent =
-      "Attivita Fisica (BG): " +
-      bgLabel +
-      " | Scarto (BI): " +
-      fmtSigned(dayObj.scartoCalorico, 2) +
-      " kcal";
+      "Scarto calorico (BI): " + fmtSigned(dayObj.scartoCalorico, 2) + " kcal";
     body.appendChild(infoLine);
+
+    feedbackBox.style.marginBottom = "8px";
+    body.appendChild(feedbackBox);
 
     const wrap = createEl("div", "ris-table-wrap");
     const table = createEl("table", "ris-table");
@@ -473,6 +588,7 @@
   }
 
 function init(options = {}) {
+	showFlashFn = options.showFlash || null;
     const triggerBtn = document.getElementById("ris-period-trigger");
     const comboWrap = document.getElementById("ris-period-combo");
     const refreshBtn = document.getElementById("btn-ris-refresh");

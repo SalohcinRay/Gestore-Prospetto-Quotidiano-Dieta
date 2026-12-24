@@ -365,6 +365,47 @@
     return authorizedPutValues("Nutrienti", a1Range, [rowValues]);
   }
 
+  // (c) Rilettura + Scrittura colonna BG (Attivita Fisica: solo "Sì" o "No") su Risultati
+  async function writeAttivitaFisica(params) {
+    const sheetRow = Number(params.sheetRow);
+    const value = String(params.value || "").trim();
+    const expectedDateRaw = String(params.expectedDateRaw || "").trim();
+
+    if (!Number.isInteger(sheetRow) || sheetRow < 2) {
+      throw new Error("Riga non valida su Risultati: " + sheetRow);
+    }
+    if (!ALLOWED_BG_VALUES.includes(value)) {
+      throw new Error("Valore non ammesso per BG (solo 'Sì' o 'No'): " + value);
+    }
+
+    // Rilettura obbligatoria della colonna A sulla riga target per sicurezza
+    const checkRes = await apiGet(
+      "/values/" +
+        encodeURIComponent("Risultati!A" + sheetRow) +
+        "?valueRenderOption=FORMATTED_VALUE"
+    );
+    const actualDateRaw =
+      checkRes.values && checkRes.values[0] && checkRes.values[0][0]
+        ? String(checkRes.values[0][0]).trim()
+        : "";
+
+    if (!actualDateRaw) {
+      throw new Error("La riga " + sheetRow + " di Risultati non contiene una data.");
+    }
+    if (expectedDateRaw && actualDateRaw !== expectedDateRaw) {
+      throw new Error(
+        "La data alla riga " +
+          sheetRow +
+          " non coincide (" +
+          actualDateRaw +
+          "). Aggiorna Risultati e riprova."
+      );
+    }
+
+    const a1Range = "BG" + sheetRow;
+    return authorizedPutValues("Risultati", a1Range, [[value]]);
+  }
+
   window.GPQD_GUARD = {
     ALLOWED_MEAL_TYPES,
     ALLOWED_BG_VALUES,
@@ -374,6 +415,7 @@
     writeMeal,
     prepareNutrientWrite,
     writeNutrient,
-    updateNutrientRow
+    updateNutrientRow,
+    writeAttivitaFisica
   };
 })();
