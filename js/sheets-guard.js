@@ -6,7 +6,7 @@
   const { apiGet } = window.GPQD_READER;
 
   const ALLOWED_MEAL_TYPES = ["Clz", "Prz", "Cen", "Ser", "Out", "Acd"];
-  const ALLOWED_BG_VALUES = ["SÃ¬", "No"];
+  const ALLOWED_BG_VALUES = ["Sì", "No"];
 
   let writeInProgress = false;
 

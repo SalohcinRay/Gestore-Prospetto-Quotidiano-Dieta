@@ -332,7 +332,7 @@
 
     // Barra modifica Attivita Fisica (BG: Sì / No)
     const bgBar = createEl("div", "bg-edit-bar");
-    bgBar.appendChild(createEl("span", "bg-edit-label", "Attivita Fisica (BG):"));
+    bgBar.appendChild(createEl("span", "bg-edit-label", "Attività Fisica (BG):"));
 
     const btnsWrap = createEl("div", "bg-edit-btns");
     const feedbackBox = createEl("div", "pasto-feedback-box hidden");
@@ -492,7 +492,7 @@
 
       const tdBg = document.createElement("td");
       const bgVal = d.attivitaFisica;
-      const pillClass = bgVal === "SÃ¬" ? "si" : bgVal === "No" ? "no" : "none";
+      const pillClass = bgVal === "Sì" ? "si" : bgVal === "No" ? "no" : "none";
       tdBg.appendChild(createEl("span", "bg-pill " + pillClass, bgVal || "-"));
       tr.appendChild(tdBg);
 
