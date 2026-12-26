@@ -612,12 +612,14 @@
 
     let firstFreeColIdx = -1;
     let usedCount = 0;
+    const freeColLetters = [];
 
     for (let c = 0; c < 25; c++) {
       const tVal = typesRow[c] !== undefined ? String(typesRow[c]).trim() : "";
       const fVal = foodsRow[c] !== undefined ? String(foodsRow[c]).trim() : "";
       if (tVal === "" && fVal === "") {
         if (firstFreeColIdx === -1) firstFreeColIdx = c;
+        freeColLetters.push(String.fromCharCode(66 + c));
       } else {
         usedCount++;
       }
@@ -634,7 +636,8 @@
       dateLabel,
       usedCount,
       isFull: firstFreeColIdx === -1,
-      firstFreeColLetter: colLetter
+      firstFreeColLetter: colLetter,
+      freeColLetters
     };
   }
 

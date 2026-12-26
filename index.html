@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0a246a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Prospetto Quotidiano Dieta" />
   <title>Prospetto Quotidiano Dieta</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=16" />
+  <link rel="stylesheet" href="./css/style.css?v=21" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -256,7 +260,7 @@
 
 	<footer class="status-bar">
       <span id="status-bar-sheet" class="status-cell">Foglio: non collegato</span>
-      <span id="status-bar-version" class="status-cell-right">v19</span>
+      <span id="status-bar-version" class="status-cell-right">v22</span>
       <span id="status-bar-mode" class="status-cell-right">ATTIVO</span>
     </footer>
   </div>
@@ -286,6 +290,33 @@
       <div class="modal-actions">
         <button type="button" id="btn-confirm-write-cancel" class="w2k-btn">Annulla</button>
         <button type="button" id="btn-confirm-write-ok" class="w2k-btn btn-primary-w2k">Conferma e Scrivi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE IMPORTA DA SIMULAZIONE -->
+  <div id="import-sim-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="import-sim-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="import-sim-title">Importa Pasto da Simulazione</span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field-group">
+          <label class="modal-field-label" for="import-sim-date">Data</label>
+          <input type="date" id="import-sim-date" class="modal-input" />
+        </div>
+
+        <div class="modal-field-group">
+          <span class="modal-field-label">Tipologia</span>
+          <div id="import-sim-types-grid" class="pasto-types-grid"></div>
+        </div>
+
+        <div id="import-sim-summary" class="w2k-box" style="margin-top:6px;"></div>
+        <div id="import-sim-error" class="modal-error"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-import-sim-cancel" class="w2k-btn">Annulla</button>
+        <button type="button" id="btn-import-sim-ok" class="w2k-btn btn-primary-w2k" disabled>Conferma e Scrivi</button>
       </div>
     </div>
   </div>
@@ -342,14 +373,14 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=16"></script>
-  <script src="./js/auth.js?v=16"></script>
-  <script src="./js/sheets-reader.js?v=16"></script>
-  <script src="./js/sheets-guard.js?v=18"></script>
-  <script src="./js/ui-pasto.js?v=16"></script>
-  <script src="./js/ui-risultati.js?v=18"></script>
-  <script src="./js/ui-simulazione.js?v=16"></script>
-  <script src="./js/ui-alimento.js?v=16"></script>
-  <script src="./js/app.js?v=16"></script>
+  <script src="./js/config.js?v=21"></script>
+  <script src="./js/auth.js?v=21"></script>
+  <script src="./js/sheets-reader.js?v=21"></script>
+  <script src="./js/sheets-guard.js?v=21"></script>
+  <script src="./js/ui-pasto.js?v=21"></script>
+  <script src="./js/ui-risultati.js?v=21"></script>
+  <script src="./js/ui-simulazione.js?v=21"></script>
+  <script src="./js/ui-alimento.js?v=21"></script>
+  <script src="./js/app.js?v=21"></script>
 </body>
 </html>

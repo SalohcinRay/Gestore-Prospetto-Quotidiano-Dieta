@@ -191,7 +191,12 @@
     registerServiceWorker();
 
     uiRisultati.init({ showFlash });
-    uiSimulazione.init({ showFlash });
+	uiSimulazione.init({
+      showFlash,
+      onMealsImported: () => {
+        uiRisultati.clearCache();
+      }
+    });
     uiPasto.init({
       showFlash,
       onMealSaved: () => {

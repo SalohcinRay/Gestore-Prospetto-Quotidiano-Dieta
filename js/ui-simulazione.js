@@ -2,7 +2,13 @@
   "use strict";
 
   const { STORAGE_PREFIX } = window.GPQD_CONFIG;
-  const { loadNutrientiList } = window.GPQD_READER;
+  const {
+    MEAL_TYPES,
+    getTodayIsoLocal,
+    loadNutrientiList,
+    findMonthlyDaySlot
+  } = window.GPQD_READER;
+  const guard = window.GPQD_GUARD;
 
   const SIM_STORAGE_KEY = STORAGE_PREFIX + "sim_state";
 
@@ -23,6 +29,12 @@
   let selectedFoodByKey = { A: null, B: null };
   let isLoading = false;
   let showFlashFn = null;
+  let onMealsImportedFn = null;
+
+  // Stato modale "Importa come..."
+  let importListKey = "A";
+  let importMealType = "Prz";
+  let importSlotData = null;
 
   function round2(num) {
     return Math.round((num + Number.EPSILON) * 100) / 100;
@@ -129,6 +141,190 @@
     return { totals, pcts };
   }
 
+  function getValidImportItems(listKey) {
+    return (lists[listKey] || []).filter((it) => Number(it.qty) > 0);
+  }
+
+  function formatTargetCellsLabel(sheetName, dateRow, cols) {
+    if (!cols.length) return "-";
+    let contiguous = true;
+    for (let i = 1; i < cols.length; i++) {
+      if (cols[i].charCodeAt(0) !== cols[i - 1].charCodeAt(0) + 1) {
+        contiguous = false;
+        break;
+      }
+    }
+    if (contiguous) {
+      return (
+        sheetName +
+        "!" +
+        cols[0] +
+        (dateRow - 1) +
+        ":" +
+        cols[cols.length - 1] +
+        (dateRow + 1)
+      );
+    }
+    return cols
+      .map((c) => sheetName + "!" + c + (dateRow - 1) + ":" + c + (dateRow + 1))
+      .join(", ");
+  }
+
+  function appendSummaryRow(container, label, value) {
+    const row = createEl("div", "diag-row");
+    row.appendChild(createEl("strong", null, label + " "));
+    row.appendChild(document.createTextNode(value));
+    container.appendChild(row);
+  }
+
+  function renderImportTypesGrid() {
+    const grid = document.getElementById("import-sim-types-grid");
+    if (!grid) return;
+    grid.textContent = "";
+
+    for (let i = 0; i < MEAL_TYPES.length; i++) {
+      const t = MEAL_TYPES[i];
+      const btn = createEl(
+        "button",
+        "w2k-btn pasto-type-btn meal-btn-" + t + (importMealType === t ? " active" : ""),
+        t
+      );
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        importMealType = t;
+        renderImportTypesGrid();
+        renderImportSummaryBox();
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderImportSummaryBox() {
+    const summaryBox = document.getElementById("import-sim-summary");
+    const errBox = document.getElementById("import-sim-error");
+    const okBtn = document.getElementById("btn-import-sim-ok");
+    if (!summaryBox || !errBox || !okBtn) return;
+
+    const validItems = getValidImportItems(importListKey);
+    const totalQty = round2(validItems.reduce((acc, it) => acc + Number(it.qty), 0));
+
+    summaryBox.textContent = "";
+    errBox.textContent = "";
+    okBtn.disabled = true;
+
+    if (!validItems.length) {
+      errBox.textContent = "Nessun alimento con quantit\u00e0 valida da importare.";
+      return;
+    }
+
+    if (!importSlotData) {
+      summaryBox.appendChild(createEl("div", "diag-row", "Verifica foglio mensile in corso..."));
+      return;
+    }
+
+    if (importSlotData.error) {
+      errBox.textContent = importSlotData.error;
+      return;
+    }
+
+    if (!importSlotData.sheetExists) {
+      errBox.textContent =
+        "Il foglio mensile '" + importSlotData.sheetName + "' non esiste nel documento.";
+      return;
+    }
+
+    if (!importSlotData.dateFound) {
+      errBox.textContent =
+        "Data non trovata nella colonna A del foglio '" + importSlotData.sheetName + "'.";
+      return;
+    }
+
+    const freeCols = importSlotData.freeColLetters || [];
+    if (freeCols.length < validItems.length) {
+      errBox.textContent =
+        "Spazio insufficiente: servono " +
+        validItems.length +
+        " colonne libere, ma ne restano solo " +
+        freeCols.length +
+        " su 25.";
+      return;
+    }
+
+    const targetCols = freeCols.slice(0, validItems.length);
+    const targetRangeLabel = formatTargetCellsLabel(
+      importSlotData.sheetName,
+      importSlotData.dateRow,
+      targetCols
+    );
+
+    appendSummaryRow(summaryBox, "Foglio:", importSlotData.sheetName);
+    appendSummaryRow(
+      summaryBox,
+      "Giorno:",
+      importSlotData.dateLabel + " (occupati: " + importSlotData.usedCount + "/25)"
+    );
+    appendSummaryRow(summaryBox, "Tipologia:", importMealType);
+    appendSummaryRow(summaryBox, "Celle di destinazione:", targetRangeLabel);
+    appendSummaryRow(
+      summaryBox,
+      "Alimenti (" + validItems.length + "):",
+      validItems.map((it) => it.nome + " (" + fmtNum(Number(it.qty), 2) + " g)").join(", ")
+    );
+    appendSummaryRow(summaryBox, "Quantit\u00e0 totale:", fmtNum(totalQty, 2) + " g/ml");
+
+    okBtn.disabled = false;
+  }
+
+  async function refreshImportSlot() {
+    const dateInput = document.getElementById("import-sim-date");
+    const isoDate = dateInput ? dateInput.value : "";
+    importSlotData = null;
+    renderImportSummaryBox();
+
+    if (!isoDate) {
+      importSlotData = { error: "Seleziona una data valida." };
+      renderImportSummaryBox();
+      return;
+    }
+
+    try {
+      importSlotData = await findMonthlyDaySlot(isoDate);
+    } catch (err) {
+      importSlotData = { error: "Errore lettura foglio: " + err.message };
+    }
+    renderImportSummaryBox();
+  }
+
+  function openImportModal(listKey) {
+    const validItems = getValidImportItems(listKey);
+    if (!validItems.length) {
+      if (showFlashFn) showFlashFn("Aggiungi almeno un alimento prima di importare");
+      return;
+    }
+
+    importListKey = listKey;
+    const modal = document.getElementById("import-sim-modal");
+    const title = document.getElementById("import-sim-title");
+    const dateInput = document.getElementById("import-sim-date");
+
+    if (title) {
+      const label =
+        listKey === "A"
+          ? compareMode
+            ? "Piero"
+            : "Proposta di pasto"
+          : "Gianni";
+      title.textContent = "Importa da " + label;
+    }
+    if (dateInput) {
+      dateInput.value = getTodayIsoLocal();
+    }
+
+    renderImportTypesGrid();
+    if (modal) modal.classList.remove("hidden");
+    refreshImportSlot();
+  }
+
   function renderPanel(listKey) {
     const panel = document.getElementById(listKey === "A" ? "sim-panel-a" : "sim-panel-b");
     if (!panel) return;
@@ -140,10 +336,18 @@
     const titleText =
       listKey === "A"
         ? compareMode
-          ? "Pasto di Piero"
+          ? "Piero"
           : "Proposta di pasto"
-          : "Pasto di Gianni";
+        : "Gianni";
     header.appendChild(createEl("h3", "sim-panel-title", titleText));
+
+    const headerBtns = createEl("div", "sim-top-btns");
+
+    const importBtn = createEl("button", "w2k-btn sim-tiny-btn btn-primary-w2k", "Importa come...");
+    importBtn.type = "button";
+    importBtn.disabled = getValidImportItems(listKey).length === 0;
+    importBtn.addEventListener("click", () => openImportModal(listKey));
+    headerBtns.appendChild(importBtn);
 
     const clearBtn = createEl("button", "w2k-btn sim-tiny-btn", "Svuota");
     clearBtn.type = "button";
@@ -152,7 +356,9 @@
       saveState();
       renderPanel(listKey);
     });
-    header.appendChild(clearBtn);
+    headerBtns.appendChild(clearBtn);
+
+    header.appendChild(headerBtns);
     panel.appendChild(header);
 
     // 2. Barra aggiunta alimento compatta
@@ -251,7 +457,7 @@
       if (!food) return;
       const qty = Number(qtyInput.value);
       if (!Number.isFinite(qty) || qty <= 0) {
-        if (showFlashFn) showFlashFn("Inserisci una quantita valida");
+        if (showFlashFn) showFlashFn("Inserisci una quantit\u00e0 valida");
         return;
       }
 
@@ -394,10 +600,15 @@
 
   function init(options = {}) {
     showFlashFn = options.showFlash || null;
+    onMealsImportedFn = options.onMealsImported || null;
     loadState();
 
     const reloadBtn = document.getElementById("btn-sim-reload");
     const compareBtn = document.getElementById("btn-sim-compare");
+    const importDateInput = document.getElementById("import-sim-date");
+    const importCancelBtn = document.getElementById("btn-import-sim-cancel");
+    const importOkBtn = document.getElementById("btn-import-sim-ok");
+    const importModal = document.getElementById("import-sim-modal");
 
     if (reloadBtn) {
       reloadBtn.addEventListener("click", () => {
@@ -410,6 +621,55 @@
         compareMode = !compareMode;
         saveState();
         renderAll();
+      });
+    }
+
+    if (importDateInput) {
+      importDateInput.addEventListener("change", refreshImportSlot);
+    }
+
+    if (importCancelBtn) {
+      importCancelBtn.addEventListener("click", () => {
+        if (importModal) importModal.classList.add("hidden");
+      });
+    }
+
+    if (importOkBtn) {
+      importOkBtn.addEventListener("click", async () => {
+        if (guard.isWriting() || !importSlotData || !importSlotData.dateFound) return;
+        const validItems = getValidImportItems(importListKey);
+        const freeCols = importSlotData.freeColLetters || [];
+        if (!validItems.length || freeCols.length < validItems.length) return;
+
+        const targetCols = freeCols.slice(0, validItems.length);
+        const errBox = document.getElementById("import-sim-error");
+
+        importOkBtn.disabled = true;
+        if (importCancelBtn) importCancelBtn.disabled = true;
+        importOkBtn.textContent = "Salvataggio...";
+        if (errBox) errBox.textContent = "";
+
+        try {
+          await guard.writeMealsBatch({
+            sheetName: importSlotData.sheetName,
+            dateRow: importSlotData.dateRow,
+            mealType: importMealType,
+            items: validItems,
+            targetCols
+          });
+
+          if (importModal) importModal.classList.add("hidden");
+          if (showFlashFn) {
+            showFlashFn("Importati " + validItems.length + " alimenti in " + importSlotData.sheetName);
+          }
+          if (onMealsImportedFn) onMealsImportedFn();
+        } catch (err) {
+          if (errBox) errBox.textContent = "Salvataggio fallito: " + err.message;
+        } finally {
+          importOkBtn.disabled = false;
+          if (importCancelBtn) importCancelBtn.disabled = false;
+          importOkBtn.textContent = "Conferma e Scrivi";
+        }
       });
     }
 

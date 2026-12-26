@@ -65,10 +65,10 @@
       return true;
     }
 
-    // 3. Foglio mensile!{col}{r-1}:{col}{r+1} con col in B..Z
+    // 3. Foglio mensile!{colStart}{r-1}:{colEnd}{r+1} con col in B..Z
     if (MONTHLY_SHEET_REGEX.test(sheetName)) {
       const m = a1Range.match(/^([B-Z])(\d+):([B-Z])(\d+)$/);
-      if (!m || m[1] !== m[3]) {
+      if (!m || m[1].charCodeAt(0) > m[3].charCodeAt(0)) {
         throw new Error("Intervallo non autorizzato su " + sheetName + ": " + a1Range);
       }
       const rStart = Number(m[2]);
@@ -181,6 +181,92 @@
     const valuesMatrix = [[mealType], [foodName], [quantity]];
 
     return authorizedPutValues(sheetName, a1Range, valuesMatrix);
+  }
+
+  // (a-bis) Pre-check + Scrittura multipla pasti da Simulazione
+  async function writeMealsBatch(params) {
+    const sheetName = String(params.sheetName || "").trim();
+    const dateRow = Number(params.dateRow);
+    const mealType = String(params.mealType || "").trim();
+    const items = Array.isArray(params.items) ? params.items : [];
+    const targetCols = Array.isArray(params.targetCols) ? params.targetCols : [];
+
+    if (!MONTHLY_SHEET_REGEX.test(sheetName)) {
+      throw new Error("Foglio mensile non valido: " + sheetName);
+    }
+    if (!Number.isInteger(dateRow) || dateRow < 4) {
+      throw new Error("Riga data non valida: " + dateRow);
+    }
+    if (!ALLOWED_MEAL_TYPES.includes(mealType)) {
+      throw new Error("Tipologia pasto non valida: " + mealType);
+    }
+    if (!items.length || items.length !== targetCols.length) {
+      throw new Error("Elenco alimenti o colonne di destinazione non validi.");
+    }
+
+    const parsedItems = [];
+    for (let i = 0; i < items.length; i++) {
+      const col = String(targetCols[i] || "").trim().toUpperCase();
+      const nome = String(items[i].nome || "").trim();
+      const qty = parseDecimalNumber(items[i].qty);
+      if (!/^[B-Z]$/.test(col)) {
+        throw new Error("Colonna non valida (ammesso B-Z): " + col);
+      }
+      if (!nome || !Number.isFinite(qty) || qty <= 0) {
+        throw new Error("Alimento o quantit\u00e0 non validi nella riga " + (i + 1) + ".");
+      }
+      parsedItems.push({ col, nome, qty });
+    }
+
+    // Rilettura obbligatoria di B..Z sulle righe r-1 e r per verificare che le colonne siano ancora libere
+    const checkRange = encodeURIComponent(sheetName + "!B" + (dateRow - 1) + ":Z" + dateRow);
+    const checkRes = await apiGet("/values/" + checkRange + "?valueRenderOption=FORMATTED_VALUE");
+    const checkRows = checkRes.values || [];
+    const typesRow = checkRows[0] || [];
+    const foodsRow = checkRows[1] || [];
+
+    for (let i = 0; i < parsedItems.length; i++) {
+      const idx = parsedItems[i].col.charCodeAt(0) - 66;
+      const curT = typesRow[idx] !== undefined ? String(typesRow[idx]).trim() : "";
+      const curF = foodsRow[idx] !== undefined ? String(foodsRow[idx]).trim() : "";
+      if (curT !== "" || curF !== "") {
+        throw new Error(
+          "La colonna " + parsedItems[i].col + " non \u00e8 pi\u00f9 libera. Ricarica e riprova."
+        );
+      }
+    }
+
+    // Verifica se le colonne sono contigue: in tal caso scrive tutto con 1 sola PUT
+    let contiguous = true;
+    for (let i = 1; i < parsedItems.length; i++) {
+      if (parsedItems[i].col.charCodeAt(0) !== parsedItems[i - 1].col.charCodeAt(0) + 1) {
+        contiguous = false;
+        break;
+      }
+    }
+
+    if (contiguous) {
+      const firstCol = parsedItems[0].col;
+      const lastCol = parsedItems[parsedItems.length - 1].col;
+      const a1Range = firstCol + (dateRow - 1) + ":" + lastCol + (dateRow + 1);
+      const rowTypes = parsedItems.map(() => mealType);
+      const rowNames = parsedItems.map((it) => it.nome);
+      const rowQtys = parsedItems.map((it) => it.qty);
+      return authorizedPutValues(sheetName, a1Range, [rowTypes, rowNames, rowQtys]);
+    }
+
+    // Altrimenti scrive colonna per colonna
+    let lastRes = null;
+    for (let i = 0; i < parsedItems.length; i++) {
+      const it = parsedItems[i];
+      const a1Range = it.col + (dateRow - 1) + ":" + it.col + (dateRow + 1);
+      lastRes = await authorizedPutValues(sheetName, a1Range, [
+        [mealType],
+        [it.nome],
+        [it.qty]
+      ]);
+    }
+    return lastRes;
   }
 
   // (b) Controllo preliminare per nuovo alimento in Nutrienti (A3:K300)
@@ -413,6 +499,7 @@
     colIndexToLetter,
     isWriting: () => writeInProgress,
     writeMeal,
+    writeMealsBatch,
     prepareNutrientWrite,
     writeNutrient,
     updateNutrientRow,

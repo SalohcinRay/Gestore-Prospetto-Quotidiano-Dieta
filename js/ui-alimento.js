@@ -338,7 +338,7 @@
     if (qTipRaw !== "") {
       const qTest = guard.parseDecimalNumber(qTipRaw);
       if (!Number.isFinite(qTest) || qTest < 0) {
-        setFeedback("La quantita tipica non e un numero valido.", "error");
+        setFeedback("La quantit\u00e0 tipica non e un numero valido.", "error");
         return;
       }
     }
@@ -361,7 +361,13 @@
         { label: "Grassi / Saturi:", value: fmtNum(grassi, 2) + " g / " + fmtNum(saturi, 2) + " g" },
         { label: "Carbo / Zuccheri:", value: fmtNum(carboidrati, 2) + " g / " + fmtNum(zuccheri, 2) + " g" },
         { label: "Fibre / Proteine / Sale:", value: fmtNum(fibre, 2) + " g / " + fmtNum(proteine, 2) + " g / " + fmtNum(sale, 2) + " g" },
-        { label: "Quantita tipica:", value: qTipRaw !== "" ? qTipRaw + " g" : "(vuoto)" },
+        {
+		          label: "Quantit\u00e0 tipica:",
+		          value:
+		            qTipRaw !== ""
+		              ? fmtNum(guard.parseDecimalNumber(qTipRaw), 2) + " g"
+		              : "(vuoto)"
+        },
         { label: "Note:", value: nota || "(vuoto)" }
       ];
 
@@ -430,7 +436,13 @@
         { label: "Grassi / Saturi:", value: fmtNum(grassi, 2) + " g / " + fmtNum(saturi, 2) + " g" },
         { label: "Carbo / Zuccheri:", value: fmtNum(carboidrati, 2) + " g / " + fmtNum(zuccheri, 2) + " g" },
         { label: "Fibre / Proteine / Sale:", value: fmtNum(fibre, 2) + " g / " + fmtNum(proteine, 2) + " g / " + fmtNum(sale, 2) + " g" },
-        { label: "Quantita tipica:", value: qTipRaw !== "" ? qTipRaw + " g" : "(vuoto)" },
+        {
+		          label: "Quantit\u00e0 tipica:",
+		          value:
+		            qTipRaw !== ""
+		              ? fmtNum(guard.parseDecimalNumber(qTipRaw), 2) + " g"
+		              : "(vuoto)"
+        },
         { label: "Note:", value: nota || "(vuoto)" }
       ];
 
