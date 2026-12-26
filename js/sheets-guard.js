@@ -6,7 +6,7 @@
   const { apiGet } = window.GPQD_READER;
 
   const ALLOWED_MEAL_TYPES = ["Clz", "Prz", "Cen", "Ser", "Out", "Acd"];
-  const ALLOWED_BG_VALUES = ["Sì", "No"];
+  const ALLOWED_BG_VALUES = ["S\u00ec", "No"];
 
   let writeInProgress = false;
 
@@ -375,7 +375,7 @@
       throw new Error("Riga non valida su Risultati: " + sheetRow);
     }
     if (!ALLOWED_BG_VALUES.includes(value)) {
-      throw new Error("Valore non ammesso per BG (solo 'Sì' o 'No'): " + value);
+      throw new Error("Valore non ammesso per BG (solo 'S\u00ec' o 'No'): " + value);
     }
 
     // Rilettura obbligatoria della colonna A sulla riga target per sicurezza

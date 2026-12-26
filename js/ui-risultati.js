@@ -332,17 +332,16 @@
 
     // Barra modifica Attivita Fisica (BG: Sì / No)
     const bgBar = createEl("div", "bg-edit-bar");
-    bgBar.appendChild(createEl("span", "bg-edit-label", "Attività Fisica (BG):"));
+    bgBar.appendChild(createEl("span", "bg-edit-label", "Attivit\u00e0 Fisica (BG):"));
 
     const btnsWrap = createEl("div", "bg-edit-btns");
     const feedbackBox = createEl("div", "pasto-feedback-box hidden");
 
-    const bgOptions = ["Sì", "No"];
+	const bgOptions = ["S\u00ec", "No"];
     for (let i = 0; i < bgOptions.length; i++) {
       const optVal = bgOptions[i];
       const isCurrent = dayObj.attivitaFisica === optVal;
-      const activeClass = isCurrent ? (optVal === "Sì" ? " active-si" : " active-no") : "";
-      const btn = createEl("button", "w2k-btn bg-edit-btn" + activeClass, optVal);
+      const activeClass = isCurrent ? (optVal === "S\u00ec" ? " active-si" : " active-no") : "";      const btn = createEl("button", "w2k-btn bg-edit-btn" + activeClass, optVal);
       btn.type = "button";
 
       btn.addEventListener("click", () => {
@@ -492,7 +491,7 @@
 
       const tdBg = document.createElement("td");
       const bgVal = d.attivitaFisica;
-      const pillClass = bgVal === "Sì" ? "si" : bgVal === "No" ? "no" : "none";
+      const pillClass = bgVal === "S\u00ec" ? "si" : bgVal === "No" ? "no" : "none";
       tdBg.appendChild(createEl("span", "bg-pill " + pillClass, bgVal || "-"));
       tr.appendChild(tdBg);
 
