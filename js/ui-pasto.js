@@ -461,10 +461,12 @@
       return;
     }
 
-    for (let i = 0; i < mealsInfo.meals.length; i++) {
+	for (let i = 0; i < mealsInfo.meals.length; i++) {
       const m = mealsInfo.meals[i];
-      const line = createEl("div", "pasto-meal-line");
-      line.appendChild(createEl("span", "pasto-meal-type-tag meal-td-" + m.tipo, m.tipo || "-"));
+      const mealClass = m.tipo ? " meal-td-" + m.tipo : "";
+      const tagClass = m.tipo ? " meal-btn-" + m.tipo : "";
+      const line = createEl("div", "pasto-meal-line" + mealClass);
+      line.appendChild(createEl("span", "pasto-meal-type-tag" + tagClass, m.tipo || "-"));
       line.appendChild(createEl("span", "pasto-meal-desc", m.nome || "-"));
       line.appendChild(createEl("span", "pasto-meal-qty", fmtNum(m.qty, 1) + " g"));
       line.appendChild(createEl("span", "pasto-meal-kcal", fmtNum(m.kcal, 0) + " kcal"));
@@ -486,9 +488,9 @@
         loadMonthlyDayMeals(isoDate)
       ]);
 
-      const dayObj =
+	const dayObj =
         risData && risData.dayRows
-          ? risData.dayRows.find((d) => d.dateInfo && d.dateInfo.iso === isoDate)
+          ? risData.dayRows.find((d) => d.dateInfo && d.dateInfo.isoDate === isoDate)
           : null;
 
       if (titleEl && dayObj && dayObj.dateInfo) {

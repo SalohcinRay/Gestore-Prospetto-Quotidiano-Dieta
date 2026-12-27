@@ -1566,7 +1566,8 @@ input, textarea, select {
   font-weight: 800;
   font-size: 11px;
   padding: 2px 3px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  background-color: #6e6e6e;
+  border: 1px solid rgba(0, 0, 0, 0.35);
 }
 
 .pasto-meal-desc {
