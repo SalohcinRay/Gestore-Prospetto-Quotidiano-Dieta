@@ -143,6 +143,30 @@
     onSessionExpiredCallback = callbacks.onSessionExpired || null;
   }
 
+  let silentRenewInFlight = false;
+
+  async function trySilentRenew() {
+    if (silentRenewInFlight) return false;
+    const clientId = localStorage.getItem(STORAGE_KEYS.CLIENT_ID);
+    if (!clientId) return false;
+
+    silentRenewInFlight = true;
+    try {
+      await login({ prompt: "" });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      silentRenewInFlight = false;
+    }
+  }
+
+  function isExpiringSoon(marginMs = 5 * 60 * 1000) {
+    const exp = Number(localStorage.getItem(STORAGE_KEYS.TOKEN_EXPIRES_AT) || 0);
+    if (!exp) return false;
+    return Date.now() >= exp - marginMs;
+  }
+
   window.GPQD_AUTH = {
     init,
     login,
@@ -150,6 +174,8 @@
     isAuthenticated,
     isSessionExpired,
     authorizedFetch,
-    handleSessionExpired
+    handleSessionExpired,
+    trySilentRenew,
+    isExpiringSoon
   };
 })();

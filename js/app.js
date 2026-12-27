@@ -297,11 +297,28 @@
       .getElementById("btn-test-read")
       .addEventListener("click", runReadDiagnostics);
 
-    setInterval(() => {
-      if (auth.isSessionExpired()) {
-        updateAuthUI();
+    setInterval(async () => {
+      if (auth.isSessionExpired() || (auth.isAuthenticated() && auth.isExpiringSoon())) {
+        const renewed = await auth.trySilentRenew();
+        if (renewed) {
+          updateAuthUI();
+        } else if (auth.isSessionExpired()) {
+          updateAuthUI();
+        }
       }
     }, 30000);
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible") {
+        if (auth.isSessionExpired() || (auth.isAuthenticated() && auth.isExpiringSoon())) {
+          const renewed = await auth.trySilentRenew();
+          updateAuthUI();
+          if (renewed && reader.getSheetId()) {
+            uiPasto.refreshDayOverview();
+          }
+        }
+      }
+    });
 
     updateAuthUI();
     if (auth.isAuthenticated() && reader.getSheetId()) {
@@ -313,7 +330,17 @@
         uiSimulazione.refreshFoods(null);
       } else {
         uiPasto.refreshFoods(null);
+        uiPasto.refreshDayOverview();
       }
+    } else if (auth.isSessionExpired()) {
+      auth.trySilentRenew().then((renewed) => {
+        updateAuthUI();
+        if (renewed && reader.getSheetId()) {
+          runReadDiagnostics();
+          uiPasto.refreshFoods(null);
+          uiPasto.refreshDayOverview();
+        }
+      });
     }
   });
 })();

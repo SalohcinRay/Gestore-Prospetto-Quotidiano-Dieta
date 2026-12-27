@@ -2,12 +2,26 @@
   "use strict";
 
   const {
+    NUTRIENT_SPECS,
     MEAL_TYPES,
     getTodayIsoLocal,
     loadNutrientiList,
-    findMonthlyDaySlot
+    findMonthlyDaySlot,
+    loadRisultatiData,
+    loadMonthlyDayMeals
   } = window.GPQD_READER;
   const guard = window.GPQD_GUARD;
+
+  const CHART_COLORS = {
+    energia: "#1e5aa8",
+    grassi: "#d97706",
+    saturi: "#b45309",
+    carboidrati: "#2e7d32",
+    zuccheri: "#65a30d",
+    fibre: "#0f766e",
+    proteine: "#9333ea",
+    sale: "#dc2626"
+  };
 
   let foodsCatalog = [];
   let selectedFood = null;
@@ -127,11 +141,11 @@
           "Nota: " +
           food.nota +
           (food.quantitaTipica > 0
-            ? " (quantita tipica: " + fmtNum(food.quantitaTipica, 1) + " g/ml)"
+            ? " (quantit\u00e0 tipica: " + fmtNum(food.quantitaTipica, 1) + " g/ml)"
             : "");
         noteBox.classList.remove("hidden");
       } else if (food.quantitaTipica > 0) {
-        noteBox.textContent = "Quantita tipica: " + fmtNum(food.quantitaTipica, 1) + " g/ml";
+        noteBox.textContent = "Quantit\u00e0 tipica: " + fmtNum(food.quantitaTipica, 1) + " g/ml";
         noteBox.classList.remove("hidden");
       } else {
         noteBox.classList.add("hidden");
@@ -242,7 +256,7 @@
       return;
     }
     if (!Number.isFinite(qty) || qty <= 0) {
-      setStatusMessage("Inserisci una quantita valida (es. 80 oppure 12,5).", "error");
+      setStatusMessage("Inserisci una quantit\u00e0 valida (es. 80 oppure 12,5).", "error");
       return;
     }
 
@@ -271,7 +285,7 @@
 
       if (slot.isFull) {
         setStatusMessage(
-          "Tutte le 25 colonne (B-Z) del giorno " + slot.dateLabel + " sono gia piene!",
+          "Tutte le 25 colonne (B-Z) del giorno " + slot.dateLabel + " sono gi\u00e0 piene!",
           "error"
         );
         return;
@@ -294,7 +308,7 @@
         { label: "Celle di destinazione:", value: targetRange },
         { label: "Tipologia:", value: selectedMealType },
         { label: "Alimento:", value: selectedFood.nome },
-        { label: "Quantita:", value: fmtNum(qty, 2) + " g/ml" }
+        { label: "Quantit\u00e0:", value: fmtNum(qty, 2) + " g/ml" }
       ];
 
       openConfirmModal(lines, async () => {
@@ -309,7 +323,13 @@
           });
 
           setStatusMessage(
-            "Pasto salvato con successo in " + targetRange + " (" + selectedFood.nome + ", " + fmtNum(qty, 2) + " g).",
+            "Pasto salvato con successo in " +
+              targetRange +
+              " (" +
+              selectedFood.nome +
+              ", " +
+              fmtNum(qty, 2) +
+              " g).",
             "success"
           );
           if (showFlashFn) showFlashFn("Pasto salvato!");
@@ -324,6 +344,7 @@
           updatePreview();
 
           if (onMealSavedFn) onMealSavedFn();
+          refreshDayOverview();
         } catch (writeErr) {
           setStatusMessage("Salvataggio fallito: " + writeErr.message, "error");
         }
@@ -334,6 +355,150 @@
       isBusy = false;
       updatePreview();
     }
+  }
+
+  function renderDayOverviewTable(dayObj) {
+    const wrap = document.getElementById("pasto-day-table-wrap");
+    if (!wrap) return;
+    wrap.textContent = "";
+
+    if (!dayObj) {
+      wrap.appendChild(
+        createEl("div", "sim-empty-msg", "Nessun dato in Risultati per questa data.")
+      );
+      return;
+    }
+
+    const table = createEl("table", "ris-table");
+    const thead = document.createElement("thead");
+    const trH = document.createElement("tr");
+    trH.appendChild(createEl("th", null, "Nutriente"));
+    for (let t = 0; t < MEAL_TYPES.length; t++) {
+      trH.appendChild(createEl("th", "meal-th-" + MEAL_TYPES[t], MEAL_TYPES[t]));
+    }
+    trH.appendChild(createEl("th", null, "Tot"));
+    thead.appendChild(trH);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
+      const spec = NUTRIENT_SPECS[i];
+      const m = dayObj.metrics[spec.key];
+      const tr = document.createElement("tr");
+      tr.appendChild(createEl("td", null, spec.label));
+      for (let t = 0; t < MEAL_TYPES.length; t++) {
+        tr.appendChild(createEl("td", "meal-td-" + MEAL_TYPES[t], fmtNum(m[MEAL_TYPES[t]], 1)));
+      }
+      tr.appendChild(createEl("td", null, fmtNum(m.tot, 2)));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  }
+
+  function renderDayLimitsChart(dayObj, idealLimits) {
+    const chartBox = document.getElementById("pasto-day-chart");
+    if (!chartBox) return;
+    chartBox.textContent = "";
+
+    if (!dayObj || !idealLimits) return;
+
+    for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
+      const spec = NUTRIENT_SPECS[i];
+      const val = dayObj.metrics[spec.key] ? dayObj.metrics[spec.key].tot : 0;
+      const limit = idealLimits[spec.key] || 0;
+      const color = CHART_COLORS[spec.key] || "#0a246a";
+
+      const row = createEl("div", "pasto-chart-row");
+      const hdr = createEl("div", "pasto-chart-hdr");
+      hdr.appendChild(createEl("span", null, spec.label));
+
+      const isOver = limit > 0 && val > limit;
+      const pctText = limit > 0 ? " (" + fmtNum((val / limit) * 100, 0) + "%)" : "";
+      const valStr = fmtNum(val, 1) + " / " + (limit > 0 ? fmtNum(limit, 1) : "-") + pctText;
+      hdr.appendChild(createEl("span", "pasto-chart-vals" + (isOver ? " over" : ""), valStr));
+      row.appendChild(hdr);
+
+      const track = createEl("div", "pasto-chart-track");
+      track.style.setProperty("--bar-color", color);
+
+      if (limit > 0) {
+        const scaleMax = Math.max(limit, val);
+        const limitWidthPct = (limit / scaleMax) * 100;
+        const fillWidthPct = (Math.min(val, limit) / scaleMax) * 100;
+
+        const fillEl = createEl("div", "pasto-chart-fill");
+        fillEl.style.width = fillWidthPct.toFixed(2) + "%";
+        track.appendChild(fillEl);
+
+        if (isOver) {
+          const excessWidthPct = ((val - limit) / scaleMax) * 100;
+          const excessEl = createEl("div", "pasto-chart-excess");
+          excessEl.style.left = limitWidthPct.toFixed(2) + "%";
+          excessEl.style.width = excessWidthPct.toFixed(2) + "%";
+          track.appendChild(excessEl);
+        }
+
+        const limitBox = createEl("div", "pasto-chart-limit-box");
+        limitBox.style.width = limitWidthPct.toFixed(2) + "%";
+        track.appendChild(limitBox);
+      }
+
+      row.appendChild(track);
+      chartBox.appendChild(row);
+    }
+  }
+
+  function renderDayMealsVertical(mealsInfo) {
+    const listBox = document.getElementById("pasto-day-meals-list");
+    if (!listBox) return;
+    listBox.textContent = "";
+
+    if (!mealsInfo || !mealsInfo.meals || !mealsInfo.meals.length) {
+      listBox.appendChild(
+        createEl("div", "sim-empty-msg", "Nessun pasto registrato in questa data.")
+      );
+      return;
+    }
+
+    for (let i = 0; i < mealsInfo.meals.length; i++) {
+      const m = mealsInfo.meals[i];
+      const line = createEl("div", "pasto-meal-line");
+      line.appendChild(createEl("span", "pasto-meal-type-tag meal-td-" + m.tipo, m.tipo || "-"));
+      line.appendChild(createEl("span", "pasto-meal-desc", m.nome || "-"));
+      line.appendChild(createEl("span", "pasto-meal-qty", fmtNum(m.qty, 1) + " g"));
+      line.appendChild(createEl("span", "pasto-meal-kcal", fmtNum(m.kcal, 0) + " kcal"));
+      listBox.appendChild(line);
+    }
+  }
+
+  async function refreshDayOverview() {
+    const dateInput = document.getElementById("pasto-date-input");
+    const titleEl = document.getElementById("pasto-day-title");
+    const isoDate = dateInput ? dateInput.value : getTodayIsoLocal();
+    if (!isoDate) return;
+
+    if (titleEl) titleEl.textContent = "Totale di giornata (" + isoDate + ")";
+
+    try {
+      const [risData, mealsInfo] = await Promise.all([
+        loadRisultatiData(),
+        loadMonthlyDayMeals(isoDate)
+      ]);
+
+      const dayObj =
+        risData && risData.dayRows
+          ? risData.dayRows.find((d) => d.dateInfo && d.dateInfo.iso === isoDate)
+          : null;
+
+      if (titleEl && dayObj && dayObj.dateInfo) {
+        titleEl.textContent = "Totale: " + dayObj.dateInfo.raw;
+      }
+
+      renderDayOverviewTable(dayObj);
+      renderDayLimitsChart(dayObj, risData ? risData.idealLimits : null);
+      renderDayMealsVertical(mealsInfo);
+    } catch (_) {}
   }
 
   async function refreshFoods(showToastFn) {
@@ -357,9 +522,14 @@
     const qtyInput = document.getElementById("pasto-qty-input");
     const btnSubmit = document.getElementById("btn-pasto-submit");
     const btnReload = document.getElementById("btn-pasto-reload");
+    const btnDayRefresh = document.getElementById("btn-pasto-day-refresh");
 
     if (dateInput && !dateInput.value) {
       dateInput.value = getTodayIsoLocal();
+    }
+
+    if (dateInput) {
+      dateInput.addEventListener("change", refreshDayOverview);
     }
 
     renderMealTypeButtons();
@@ -386,6 +556,10 @@
       btnReload.addEventListener("click", () => refreshFoods(showFlashFn));
     }
 
+    if (btnDayRefresh) {
+      btnDayRefresh.addEventListener("click", refreshDayOverview);
+    }
+
     updatePreview();
   }
 
@@ -400,6 +574,7 @@
   window.GPQD_UI_PASTO = {
     init,
     refreshFoods,
+    refreshDayOverview,
     clearCatalog,
     hasFoods: () => foodsCatalog.length > 0
   };

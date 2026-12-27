@@ -1456,3 +1456,137 @@ input, textarea, select {
   outline: 2px solid #c40000;
   outline-offset: -2px;
 }
+
+/* ==========================================================================
+ * PROSPETTO GIORNATA, GRAFICO LIMITI ED ELENCO PASTI IN INSERISCI (v24)
+ * ========================================================================== */
+.pasto-overview-box {
+  margin-top: 8px;
+}
+
+.pasto-chart-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pasto-chart-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pasto-chart-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.pasto-chart-vals {
+  font-size: 11px;
+  font-weight: 700;
+  color: #333333;
+}
+
+.pasto-chart-vals.over {
+  color: #b00000;
+}
+
+.pasto-chart-track {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.pasto-chart-limit-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border: 2px solid var(--bar-color, #0a246a);
+  background-color: transparent;
+  box-sizing: border-box;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pasto-chart-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--bar-color, #0a246a);
+  opacity: 0.78;
+  z-index: 1;
+}
+
+.pasto-chart-excess {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--bar-color, #b00000) 0px,
+    var(--bar-color, #b00000) 4px,
+    rgba(255, 255, 255, 0.85) 4px,
+    rgba(255, 255, 255, 0.85) 8px
+  );
+  border-top: 1.5px solid var(--bar-color, #b00000);
+  border-bottom: 1.5px solid var(--bar-color, #b00000);
+  border-right: 1.5px solid var(--bar-color, #b00000);
+  box-sizing: border-box;
+}
+
+.pasto-meals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pasto-meal-line {
+  display: grid;
+  grid-template-columns: 38px 1fr 56px 64px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background-color: #ffffff;
+  border: 1px solid #d4d0c8;
+  font-size: 12px;
+}
+
+.pasto-meal-type-tag {
+  text-align: center;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 2px 3px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.pasto-meal-desc {
+  font-weight: 700;
+  color: #111111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pasto-meal-qty {
+  text-align: right;
+  font-weight: 600;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.pasto-meal-kcal {
+  text-align: right;
+  font-weight: 800;
+  color: #0a246a;
+  white-space: nowrap;
+}

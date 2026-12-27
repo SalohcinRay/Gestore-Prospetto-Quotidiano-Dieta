@@ -401,7 +401,7 @@
   async function loadRisultatiData() {
     const [meta, valuesRes] = await Promise.all([
       apiGet("?fields=properties.title,sheets.properties(title)"),
-      apiGet("/values/Risultati!A1:BM500?valueRenderOption=FORMATTED_VALUE")
+      apiGet("/values/Risultati!A:BI?valueRenderOption=FORMATTED_VALUE")
     ]);
 
     const allSheets = (meta.sheets || []).map((s) => s.properties.title);
@@ -510,6 +510,25 @@
       );
     }
 
+    let idealLimits = null;
+	    let foundIdeale = false;
+	    for (let r = 0; r < rows.length; r++) {
+	      const labelA = rows[r] && rows[r][0] ? String(rows[r][0]).trim().toLowerCase() : "";
+	      if (labelA === "ideale") {
+	        foundIdeale = true;
+	        continue;
+	      }
+	      if (foundIdeale && labelA === "media") {
+	        idealLimits = {};
+	        for (let i = 0; i < NUTRIENT_SPECS.length; i++) {
+	          const spec = NUTRIENT_SPECS[i];
+	          const rawVal = rows[r][spec.totCol];
+	          idealLimits[spec.key] = parseItalianNumber(rawVal);
+	        }
+	        break;
+	      }
+    }
+
     return {
       title: meta.properties ? meta.properties.title : "Foglio",
       todayIso,
@@ -518,7 +537,8 @@
       summaryAll,
       summaryNoMpc,
       summaryMpc,
-      monthlySummaries
+      monthlySummaries,
+      idealLimits
     };
   }
 
@@ -641,6 +661,53 @@
     };
   }
 
+  // Legge i pasti del giorno dal foglio mensile (r-1: Tipologia, r: Descrizione, r+1: Quantita, r+2: kcal)
+  async function loadMonthlyDayMeals(isoDate) {
+    const slot = await findMonthlyDaySlot(isoDate);
+    if (!slot.sheetExists || !slot.dateFound) {
+      return {
+        sheetExists: slot.sheetExists,
+        sheetName: slot.sheetName,
+        dateFound: slot.dateFound,
+        dateLabel: slot.dateLabel || isoDate,
+        meals: []
+      };
+    }
+
+    const r = slot.dateRow;
+    const range = encodeURIComponent(slot.sheetName + "!B" + (r - 1) + ":Z" + (r + 2));
+    const res = await apiGet("/values/" + range + "?valueRenderOption=FORMATTED_VALUE");
+    const grid = res.values || [];
+    const typesRow = grid[0] || [];
+    const namesRow = grid[1] || [];
+    const qtysRow = grid[2] || [];
+    const kcalsRow = grid[3] || [];
+
+    const meals = [];
+    for (let c = 0; c < 25; c++) {
+      const tipo = typesRow[c] !== undefined ? String(typesRow[c]).trim() : "";
+      const nome = namesRow[c] !== undefined ? String(namesRow[c]).trim() : "";
+      const qtyRaw = qtysRow[c] !== undefined ? String(qtysRow[c]).trim() : "";
+      const kcalRaw = kcalsRow[c] !== undefined ? String(kcalsRow[c]).trim() : "";
+      if (!tipo && !nome) continue;
+
+      meals.push({
+        tipo,
+        nome,
+        qty: parseItalianNumber(qtyRaw),
+        kcal: parseItalianNumber(kcalRaw)
+      });
+    }
+
+    return {
+      sheetExists: true,
+      sheetName: slot.sheetName,
+      dateFound: true,
+      dateLabel: slot.dateLabel,
+      meals
+    };
+  }
+
   window.GPQD_READER = {
     NUTRIENT_SPECS,
     MEAL_TYPES,
@@ -651,6 +718,7 @@
     inspectSpreadsheet,
     loadRisultatiData,
     loadNutrientiList,
-    findMonthlyDaySlot
+    findMonthlyDaySlot,
+    loadMonthlyDayMeals
   };;
 })();
