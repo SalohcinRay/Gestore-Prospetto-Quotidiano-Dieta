@@ -269,6 +269,58 @@
     return lastRes;
   }
 
+  // (a-ter) Modifica di un pasto esistente nella sua colonna esatta (B-Z)
+  async function updateMealCell(params) {
+    const sheetName = String(params.sheetName || "").trim();
+    const dateRow = Number(params.dateRow);
+    const colLetter = String(params.colLetter || "").trim().toUpperCase();
+    const mealType = String(params.mealType || "").trim();
+    const foodName = String(params.foodName || "").trim();
+    const qtyNum = parseDecimalNumber(params.quantity);
+
+    if (!MONTHLY_SHEET_REGEX.test(sheetName)) {
+      throw new Error("Foglio mensile non valido: " + sheetName);
+    }
+    if (!Number.isInteger(dateRow) || dateRow < 4) {
+      throw new Error("Riga data non valida: " + dateRow);
+    }
+    if (!/^[B-Z]$/.test(colLetter)) {
+      throw new Error("Colonna non valida (ammesso B-Z): " + colLetter);
+    }
+    if (!ALLOWED_MEAL_TYPES.includes(mealType)) {
+      throw new Error("Tipologia pasto non valida: " + mealType);
+    }
+    if (!foodName) {
+      throw new Error("Alimento mancante.");
+    }
+    if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+      throw new Error("Quantit\u00e0 non valida.");
+    }
+
+    const a1Range = colLetter + (dateRow - 1) + ":" + colLetter + (dateRow + 1);
+    return authorizedPutValues(sheetName, a1Range, [[mealType], [foodName], [qtyNum]]);
+  }
+
+  // (a-quater) Eliminazione di un pasto esistente (svuota le 3 celle r-1:r+1)
+  async function deleteMealCell(params) {
+    const sheetName = String(params.sheetName || "").trim();
+    const dateRow = Number(params.dateRow);
+    const colLetter = String(params.colLetter || "").trim().toUpperCase();
+
+    if (!MONTHLY_SHEET_REGEX.test(sheetName)) {
+      throw new Error("Foglio mensile non valido: " + sheetName);
+    }
+    if (!Number.isInteger(dateRow) || dateRow < 4) {
+      throw new Error("Riga data non valida: " + dateRow);
+    }
+    if (!/^[B-Z]$/.test(colLetter)) {
+      throw new Error("Colonna non valida (ammesso B-Z): " + colLetter);
+    }
+
+    const a1Range = colLetter + (dateRow - 1) + ":" + colLetter + (dateRow + 1);
+    return authorizedPutValues(sheetName, a1Range, [[""], [""], [""]]);
+  }
+
   // (b) Controllo preliminare per nuovo alimento in Nutrienti (A3:K300)
   async function prepareNutrientWrite(foodName) {
     const cleanName = String(foodName || "").trim();
@@ -503,6 +555,8 @@
     prepareNutrientWrite,
     writeNutrient,
     updateNutrientRow,
-    writeAttivitaFisica
+    writeAttivitaFisica,
+    updateMealCell,
+    deleteMealCell
   };
 })();

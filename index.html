@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=25" />
+  <link rel="stylesheet" href="./css/style.css?v=26" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -274,7 +274,7 @@
 
 	<footer class="status-bar">
       <span id="status-bar-sheet" class="status-cell">Foglio: non collegato</span>
-      <span id="status-bar-version" class="status-cell-right">v25</span>
+      <span id="status-bar-version" class="status-cell-right">v26</span>
       <span id="status-bar-mode" class="status-cell-right">ATTIVO</span>
     </footer>
   </div>
@@ -335,6 +335,61 @@
     </div>
   </div>
 
+  <!-- MODALE MODIFICA / ELIMINA PASTO DEL GIORNO (v26) -->
+  <div id="edit-meal-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-meal-title">
+    <div class="modal-window modal-window-wide">
+      <div class="modal-titlebar">
+        <span id="edit-meal-title">Modifica Pasto</span>
+      </div>
+      <div class="modal-body">
+        <div id="edit-meal-meta" class="ris-meta-strip" style="margin-bottom:6px;"></div>
+
+        <div class="modal-field-group">
+          <span class="modal-field-label">Tipologia</span>
+          <div id="edit-meal-types-grid" class="pasto-types-grid"></div>
+        </div>
+
+        <div class="modal-field-group">
+          <label class="modal-field-label" for="edit-meal-search-input">Alimento (da Nutrienti)</label>
+          <div class="sim-search-wrap">
+            <input
+              type="text"
+              id="edit-meal-search-input"
+              class="modal-input"
+              placeholder="Cerca e scegli dall'elenco..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div id="edit-meal-search-results" class="sim-search-results hidden"></div>
+          </div>
+        </div>
+
+        <div class="modal-field-group">
+          <label class="modal-field-label" for="edit-meal-qty-input">Quantit&agrave; (g o ml, anche con virgola)</label>
+          <input type="text" inputmode="decimal" id="edit-meal-qty-input" class="modal-input" placeholder="es. 80 oppure 12,5" autocomplete="off" />
+        </div>
+
+        <div id="edit-meal-error" class="modal-error"></div>
+      </div>
+      <div class="modal-actions edit-meal-actions">
+        <button type="button" id="btn-edit-meal-delete" class="w2k-btn btn-danger-w2k" title="Elimina riga">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>Elimina</span>
+        </button>
+        <div class="edit-meal-actions-right">
+          <button type="button" id="btn-edit-meal-cancel" class="w2k-btn">Annulla</button>
+          <button type="button" id="btn-edit-meal-save" class="w2k-btn btn-primary-w2k">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE IMPOSTAZIONI E ACCOUNT -->
   <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-window modal-window-wide">
@@ -389,9 +444,9 @@
 
   <script src="./js/config.js?v=24"></script>
   <script src="./js/auth.js?v=24"></script>
-  <script src="./js/sheets-reader.js?v=24"></script>
-  <script src="./js/sheets-guard.js?v=24"></script>
-  <script src="./js/ui-pasto.js?v=25"></script>
+  <script src="./js/sheets-reader.js?v=26"></script>
+  <script src="./js/sheets-guard.js?v=26"></script>
+  <script src="./js/ui-pasto.js?v=26"></script>
   <script src="./js/ui-risultati.js?v=24"></script>
   <script src="./js/ui-simulazione.js?v=24"></script>
   <script src="./js/ui-alimento.js?v=24"></script>

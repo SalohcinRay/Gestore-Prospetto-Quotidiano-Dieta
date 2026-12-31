@@ -692,6 +692,7 @@
       if (!tipo && !nome) continue;
 
       meals.push({
+        colLetter: String.fromCharCode(66 + c),
         tipo,
         nome,
         qty: parseItalianNumber(qtyRaw),
@@ -703,6 +704,7 @@
       sheetExists: true,
       sheetName: slot.sheetName,
       dateFound: true,
+      dateRow: r,
       dateLabel: slot.dateLabel,
       meals
     };

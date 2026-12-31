@@ -449,6 +449,111 @@
     }
   }
 
+  let editMealState = null;
+
+  function renderEditMealTypes() {
+    const grid = document.getElementById("edit-meal-types-grid");
+    if (!grid || !editMealState) return;
+    grid.textContent = "";
+
+    for (let i = 0; i < MEAL_TYPES.length; i++) {
+      const t = MEAL_TYPES[i];
+      const btn = createEl(
+        "button",
+        "w2k-btn pasto-type-btn meal-btn-" + t + (editMealState.tipo === t ? " active" : ""),
+        t
+      );
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        editMealState.tipo = t;
+        renderEditMealTypes();
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderEditMealDropdown(query) {
+    const dropdown = document.getElementById("edit-meal-search-results");
+    const searchInput = document.getElementById("edit-meal-search-input");
+    if (!dropdown) return;
+
+    const q = String(query || "").trim().toLowerCase();
+    dropdown.textContent = "";
+    if (!q || !foodsCatalog.length) {
+      dropdown.classList.add("hidden");
+      return;
+    }
+
+    const matches = foodsCatalog
+      .filter((f) => f.nome.toLowerCase().includes(q))
+      .slice(0, 20);
+    if (!matches.length) {
+      dropdown.classList.add("hidden");
+      return;
+    }
+
+    for (let i = 0; i < matches.length; i++) {
+      const food = matches[i];
+      const btn = createEl("button", "sim-search-item");
+      btn.type = "button";
+      btn.appendChild(createEl("span", "sim-search-item-name", food.nome));
+      btn.appendChild(
+        createEl("span", "sim-search-item-meta", fmtNum(food.energia, 0) + " kcal")
+      );
+      btn.addEventListener("click", () => {
+        if (editMealState) editMealState.nome = food.nome;
+        if (searchInput) searchInput.value = food.nome;
+        dropdown.classList.add("hidden");
+      });
+      dropdown.appendChild(btn);
+    }
+    dropdown.classList.remove("hidden");
+  }
+
+  function openEditMealModal(mealsInfo, mealItem) {
+    const modal = document.getElementById("edit-meal-modal");
+    const metaEl = document.getElementById("edit-meal-meta");
+    const searchInput = document.getElementById("edit-meal-search-input");
+    const qtyInput = document.getElementById("edit-meal-qty-input");
+    const dropdown = document.getElementById("edit-meal-search-results");
+    const errBox = document.getElementById("edit-meal-error");
+    if (!modal) return;
+
+    editMealState = {
+      sheetName: mealsInfo.sheetName,
+      dateRow: mealsInfo.dateRow,
+      dateLabel: mealsInfo.dateLabel,
+      colLetter: mealItem.colLetter,
+      tipo: MEAL_TYPES.includes(mealItem.tipo) ? mealItem.tipo : "Prz",
+      nome: mealItem.nome || ""
+    };
+
+    if (metaEl) {
+      metaEl.textContent =
+        mealsInfo.dateLabel +
+        " | Cella: " +
+        mealsInfo.sheetName +
+        "!" +
+        mealItem.colLetter +
+        (mealsInfo.dateRow - 1) +
+        ":" +
+        mealItem.colLetter +
+        (mealsInfo.dateRow + 1);
+    }
+    if (searchInput) searchInput.value = editMealState.nome;
+    if (qtyInput) {
+      qtyInput.value =
+        Number.isFinite(mealItem.qty) && mealItem.qty > 0
+          ? String(mealItem.qty).replace(".", ",")
+          : "";
+    }
+    if (dropdown) dropdown.classList.add("hidden");
+    if (errBox) errBox.textContent = "";
+
+    renderEditMealTypes();
+    modal.classList.remove("hidden");
+  }
+
   function renderDayMealsVertical(mealsInfo) {
     const listBox = document.getElementById("pasto-day-meals-list");
     if (!listBox) return;
@@ -461,15 +566,16 @@
       return;
     }
 
-	for (let i = 0; i < mealsInfo.meals.length; i++) {
+    for (let i = 0; i < mealsInfo.meals.length; i++) {
       const m = mealsInfo.meals[i];
-      const mealClass = m.tipo ? " meal-td-" + m.tipo : "";
-      const tagClass = m.tipo ? " meal-btn-" + m.tipo : "";
-      const line = createEl("div", "pasto-meal-line" + mealClass);
+      const rowClass = m.tipo ? " meal-row-" + m.tipo : "";
+      const tagClass = m.tipo ? " meal-tag-" + m.tipo : "";
+      const line = createEl("div", "pasto-meal-line" + rowClass);
       line.appendChild(createEl("span", "pasto-meal-type-tag" + tagClass, m.tipo || "-"));
       line.appendChild(createEl("span", "pasto-meal-desc", m.nome || "-"));
       line.appendChild(createEl("span", "pasto-meal-qty", fmtNum(m.qty, 1) + " g"));
       line.appendChild(createEl("span", "pasto-meal-kcal", fmtNum(m.kcal, 0) + " kcal"));
+      line.addEventListener("click", () => openEditMealModal(mealsInfo, m));
       listBox.appendChild(line);
     }
   }
@@ -542,6 +648,96 @@
         const noteBox = document.getElementById("pasto-selected-note");
         if (noteBox) noteBox.classList.add("hidden");
         renderSearchDropdown(searchInput.value);
+
+		const editModal = document.getElementById("edit-meal-modal");
+		const editSearchInput = document.getElementById("edit-meal-search-input");
+		const editQtyInput = document.getElementById("edit-meal-qty-input");
+		const editErrBox = document.getElementById("edit-meal-error");
+		const btnEditCancel = document.getElementById("btn-edit-meal-cancel");
+		const btnEditSave = document.getElementById("btn-edit-meal-save");
+		const btnEditDelete = document.getElementById("btn-edit-meal-delete");
+
+		if (editSearchInput) {
+		  editSearchInput.addEventListener("input", () => {
+			if (editMealState) editMealState.nome = editSearchInput.value.trim();
+			renderEditMealDropdown(editSearchInput.value);
+		  });
+		}
+
+		if (btnEditCancel) {
+		  btnEditCancel.addEventListener("click", () => {
+			if (editModal) editModal.classList.add("hidden");
+		  });
+		}
+
+		if (btnEditSave) {
+		  btnEditSave.addEventListener("click", async () => {
+			if (!editMealState || guard.isWriting()) return;
+			const nome = editSearchInput ? editSearchInput.value.trim() : "";
+			const qty = guard.parseDecimalNumber(editQtyInput ? editQtyInput.value : "");
+			if (!nome) {
+			  if (editErrBox) editErrBox.textContent = "Inserisci o scegli un alimento.";
+			  return;
+			}
+			if (!Number.isFinite(qty) || qty <= 0) {
+			  if (editErrBox) editErrBox.textContent = "Inserisci una quantit\u00e0 valida.";
+			  return;
+			}
+
+			btnEditSave.disabled = true;
+			if (btnEditDelete) btnEditDelete.disabled = true;
+			btnEditSave.textContent = "Salvataggio...";
+			if (editErrBox) editErrBox.textContent = "";
+
+			try {
+			  await guard.updateMealCell({
+				sheetName: editMealState.sheetName,
+				dateRow: editMealState.dateRow,
+				colLetter: editMealState.colLetter,
+				mealType: editMealState.tipo,
+				foodName: nome,
+				quantity: qty
+			  });
+			  if (editModal) editModal.classList.add("hidden");
+			  if (showFlashFn) showFlashFn("Pasto aggiornato!");
+			  if (onMealSavedFn) onMealSavedFn();
+			  refreshDayOverview();
+			} catch (err) {
+			  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
+			} finally {
+			  btnEditSave.disabled = false;
+			  if (btnEditDelete) btnEditDelete.disabled = false;
+			  btnEditSave.textContent = "Salva";
+			}
+		  });
+		}
+
+		if (btnEditDelete) {
+		  btnEditDelete.addEventListener("click", async () => {
+			if (!editMealState || guard.isWriting()) return;
+			btnEditDelete.disabled = true;
+			if (btnEditSave) btnEditSave.disabled = true;
+			if (editErrBox) editErrBox.textContent = "";
+
+			try {
+			  await guard.deleteMealCell({
+				sheetName: editMealState.sheetName,
+				dateRow: editMealState.dateRow,
+				colLetter: editMealState.colLetter
+			  });
+			  if (editModal) editModal.classList.add("hidden");
+			  if (showFlashFn) showFlashFn("Riga eliminata!");
+			  if (onMealSavedFn) onMealSavedFn();
+			  refreshDayOverview();
+			} catch (err) {
+			  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
+			} finally {
+			  btnEditDelete.disabled = false;
+			  if (btnEditSave) btnEditSave.disabled = false;
+			}
+		  });
+		}
+
         updatePreview();
       });
     }

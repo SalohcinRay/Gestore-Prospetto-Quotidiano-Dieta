@@ -1555,12 +1555,26 @@ input, textarea, select {
   grid-template-columns: 38px 1fr 56px 64px;
   align-items: center;
   gap: 6px;
-  padding: 4px 6px;
+  padding: 5px 6px;
   background-color: #ffffff;
-  border: 1px solid #d4d0c8;
+  border: 1px solid #b8b4ac;
   font-size: 12px;
+  cursor: pointer;
 }
 
+.pasto-meal-line:active {
+  filter: brightness(0.94);
+}
+
+/* Sfondo riga colorato come il tipo di pasto */
+.pasto-meal-line.meal-row-Clz { background-color: #f9d8d8; }
+.pasto-meal-line.meal-row-Prz { background-color: #fff3c4; }
+.pasto-meal-line.meal-row-Cen { background-color: #eadcf8; }
+.pasto-meal-line.meal-row-Ser { background-color: #f8e2cc; }
+.pasto-meal-line.meal-row-Out { background-color: #e6e6e6; }
+.pasto-meal-line.meal-row-Acd { background-color: #d6f5f2; }
+
+/* Quadratino tipologia: sfondo grigio + scritta del colore del pasto */
 .pasto-meal-type-tag {
   text-align: center;
   font-weight: 800;
@@ -1568,6 +1582,32 @@ input, textarea, select {
   padding: 2px 3px;
   background-color: #6e6e6e;
   border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.pasto-meal-type-tag.meal-tag-Clz { color: #ff3b3b; }
+.pasto-meal-type-tag.meal-tag-Prz { color: #ffd43b; }
+.pasto-meal-type-tag.meal-tag-Cen { color: #dfb8ff; }
+.pasto-meal-type-tag.meal-tag-Ser { color: #f6c499; }
+.pasto-meal-type-tag.meal-tag-Out { color: #ffffff; }
+.pasto-meal-type-tag.meal-tag-Acd { color: #67f0e2; }
+
+.edit-meal-actions {
+  justify-content: space-between !important;
+  align-items: center;
+}
+
+.edit-meal-actions-right {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-danger-w2k {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #c40000 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
 }
 
 .pasto-meal-desc {
