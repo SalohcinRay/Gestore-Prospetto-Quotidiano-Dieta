@@ -649,95 +649,6 @@
         if (noteBox) noteBox.classList.add("hidden");
         renderSearchDropdown(searchInput.value);
 
-		const editModal = document.getElementById("edit-meal-modal");
-		const editSearchInput = document.getElementById("edit-meal-search-input");
-		const editQtyInput = document.getElementById("edit-meal-qty-input");
-		const editErrBox = document.getElementById("edit-meal-error");
-		const btnEditCancel = document.getElementById("btn-edit-meal-cancel");
-		const btnEditSave = document.getElementById("btn-edit-meal-save");
-		const btnEditDelete = document.getElementById("btn-edit-meal-delete");
-
-		if (editSearchInput) {
-		  editSearchInput.addEventListener("input", () => {
-			if (editMealState) editMealState.nome = editSearchInput.value.trim();
-			renderEditMealDropdown(editSearchInput.value);
-		  });
-		}
-
-		if (btnEditCancel) {
-		  btnEditCancel.addEventListener("click", () => {
-			if (editModal) editModal.classList.add("hidden");
-		  });
-		}
-
-		if (btnEditSave) {
-		  btnEditSave.addEventListener("click", async () => {
-			if (!editMealState || guard.isWriting()) return;
-			const nome = editSearchInput ? editSearchInput.value.trim() : "";
-			const qty = guard.parseDecimalNumber(editQtyInput ? editQtyInput.value : "");
-			if (!nome) {
-			  if (editErrBox) editErrBox.textContent = "Inserisci o scegli un alimento.";
-			  return;
-			}
-			if (!Number.isFinite(qty) || qty <= 0) {
-			  if (editErrBox) editErrBox.textContent = "Inserisci una quantit\u00e0 valida.";
-			  return;
-			}
-
-			btnEditSave.disabled = true;
-			if (btnEditDelete) btnEditDelete.disabled = true;
-			btnEditSave.textContent = "Salvataggio...";
-			if (editErrBox) editErrBox.textContent = "";
-
-			try {
-			  await guard.updateMealCell({
-				sheetName: editMealState.sheetName,
-				dateRow: editMealState.dateRow,
-				colLetter: editMealState.colLetter,
-				mealType: editMealState.tipo,
-				foodName: nome,
-				quantity: qty
-			  });
-			  if (editModal) editModal.classList.add("hidden");
-			  if (showFlashFn) showFlashFn("Pasto aggiornato!");
-			  if (onMealSavedFn) onMealSavedFn();
-			  refreshDayOverview();
-			} catch (err) {
-			  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
-			} finally {
-			  btnEditSave.disabled = false;
-			  if (btnEditDelete) btnEditDelete.disabled = false;
-			  btnEditSave.textContent = "Salva";
-			}
-		  });
-		}
-
-		if (btnEditDelete) {
-		  btnEditDelete.addEventListener("click", async () => {
-			if (!editMealState || guard.isWriting()) return;
-			btnEditDelete.disabled = true;
-			if (btnEditSave) btnEditSave.disabled = true;
-			if (editErrBox) editErrBox.textContent = "";
-
-			try {
-			  await guard.deleteMealCell({
-				sheetName: editMealState.sheetName,
-				dateRow: editMealState.dateRow,
-				colLetter: editMealState.colLetter
-			  });
-			  if (editModal) editModal.classList.add("hidden");
-			  if (showFlashFn) showFlashFn("Riga eliminata!");
-			  if (onMealSavedFn) onMealSavedFn();
-			  refreshDayOverview();
-			} catch (err) {
-			  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
-			} finally {
-			  btnEditDelete.disabled = false;
-			  if (btnEditSave) btnEditSave.disabled = false;
-			}
-		  });
-		}
-
         updatePreview();
       });
     }
@@ -757,6 +668,95 @@
     if (btnDayRefresh) {
       btnDayRefresh.addEventListener("click", refreshDayOverview);
     }
+
+	const editModal = document.getElementById("edit-meal-modal");
+	const editSearchInput = document.getElementById("edit-meal-search-input");
+	const editQtyInput = document.getElementById("edit-meal-qty-input");
+	const editErrBox = document.getElementById("edit-meal-error");
+	const btnEditCancel = document.getElementById("btn-edit-meal-cancel");
+	const btnEditSave = document.getElementById("btn-edit-meal-save");
+	const btnEditDelete = document.getElementById("btn-edit-meal-delete");
+
+	if (editSearchInput) {
+	  editSearchInput.addEventListener("input", () => {
+		if (editMealState) editMealState.nome = editSearchInput.value.trim();
+		renderEditMealDropdown(editSearchInput.value);
+	  });
+	}
+
+	if (btnEditCancel) {
+	  btnEditCancel.addEventListener("click", () => {
+		if (editModal) editModal.classList.add("hidden");
+	  });
+	}
+
+	if (btnEditSave) {
+	  btnEditSave.addEventListener("click", async () => {
+		if (!editMealState || guard.isWriting()) return;
+		const nome = editSearchInput ? editSearchInput.value.trim() : "";
+		const qty = guard.parseDecimalNumber(editQtyInput ? editQtyInput.value : "");
+		if (!nome) {
+		  if (editErrBox) editErrBox.textContent = "Inserisci o scegli un alimento.";
+		  return;
+		}
+		if (!Number.isFinite(qty) || qty <= 0) {
+		  if (editErrBox) editErrBox.textContent = "Inserisci una quantit\u00e0 valida.";
+		  return;
+		}
+
+		btnEditSave.disabled = true;
+		if (btnEditDelete) btnEditDelete.disabled = true;
+		btnEditSave.textContent = "Salvataggio...";
+		if (editErrBox) editErrBox.textContent = "";
+
+		try {
+		  await guard.updateMealCell({
+			sheetName: editMealState.sheetName,
+			dateRow: editMealState.dateRow,
+			colLetter: editMealState.colLetter,
+			mealType: editMealState.tipo,
+			foodName: nome,
+			quantity: qty
+		  });
+		  if (editModal) editModal.classList.add("hidden");
+		  if (showFlashFn) showFlashFn("Pasto aggiornato!");
+		  if (onMealSavedFn) onMealSavedFn();
+		  refreshDayOverview();
+		} catch (err) {
+		  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
+		} finally {
+		  btnEditSave.disabled = false;
+		  if (btnEditDelete) btnEditDelete.disabled = false;
+		  btnEditSave.textContent = "Salva";
+		}
+	  });
+	}
+
+	if (btnEditDelete) {
+	  btnEditDelete.addEventListener("click", async () => {
+		if (!editMealState || guard.isWriting()) return;
+		btnEditDelete.disabled = true;
+		if (btnEditSave) btnEditSave.disabled = true;
+		if (editErrBox) editErrBox.textContent = "";
+
+		try {
+		  await guard.deleteMealCell({
+			sheetName: editMealState.sheetName,
+			dateRow: editMealState.dateRow,
+			colLetter: editMealState.colLetter
+		  });
+		  if (editModal) editModal.classList.add("hidden");
+		  if (showFlashFn) showFlashFn("Riga eliminata!");
+		  if (onMealSavedFn) onMealSavedFn();
+		  refreshDayOverview();
+		} catch (err) {
+		  if (editErrBox) editErrBox.textContent = "Errore: " + err.message;
+		} finally {
+		  btnEditDelete.disabled = false;
+		  if (btnEditSave) btnEditSave.disabled = false;
+		}
+	  });
+	}
 
     updatePreview();
   }
